@@ -225,8 +225,33 @@ button:focus-visible {
 }
 
 .audit-foot {
+  flex-wrap: wrap;
   border-top: 1px solid var(--color-border-subtle);
   text-transform: lowercase;
+}
+
+/* A text action in the foot, styled like the masthead toggle: muted
+   mono, clay underline on hover. */
+.audit-export {
+  margin-left: auto;
+  min-height: 28px;
+  padding: 2px 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out);
+}
+
+.audit-export:hover {
+  color: var(--color-text);
+  border-bottom-color: var(--color-accent);
 }
 
 .audit-close {
@@ -744,6 +769,34 @@ button:focus-visible {
    hero is laid out before hydration; the 768px block shows them. */
 .hero-next,
 .hero-systems {
+  display: none;
+}
+
+/* Copy-email: an icon square beside the primary action, ghost border,
+   stretched to the row height. Clay on hover and once copied. */
+.copy-email {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  padding: 0;
+  background: transparent;
+  border: 1.5px solid var(--color-text);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-out),
+              color var(--motion-fast) var(--ease-out);
+}
+
+.copy-email:hover,
+.copy-email.is-copied {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Screen never shows these; print does (see the print block). */
+.print-only {
   display: none;
 }
 
@@ -1386,7 +1439,8 @@ a.btn-ghost:hover {
     text-transform: lowercase;
     color: var(--color-text-muted);
   }
-  .nav-mobile .audit-toggle {
+  .nav-mobile .audit-toggle,
+  .nav-mobile .audit-export {
     min-height: 36px;
   }
   .nav-mobile .audit {
@@ -1467,8 +1521,14 @@ a.btn-ghost:hover {
     width: 100%;
     white-space: nowrap;
   }
+  /* Primary takes three columns; copy-email sits in the fourth, lined
+     up with Resume below. */
   .hero-cta-row .btn {
-    grid-column: 1 / -1;
+    grid-column: 1 / 4;
+  }
+  .hero-cta-row .copy-email {
+    width: 100%;
+    min-height: 44px;
   }
   .cta-label-long { display: none; }
   .cta-label-short { display: inline; }
@@ -1844,4 +1904,166 @@ a.btn-ghost:hover {
   width: 100%;
   flex: 1;
   border: none;
+}
+
+/* ── Print · for hiring packets ──────────────────
+   Ink on paper: tokens.css keeps the dark theme to screens, so print
+   always gets the light tokens. No chrome, no actions, no fabric. Every
+   section prints even if it was never scrolled into view, and contact
+   details print as text. */
+@media print {
+  @page {
+    margin: 14mm 16mm;
+  }
+
+  .skip-link,
+  .masthead,
+  .nav-shell,
+  .nav-scrim,
+  .nav-mobile,
+  .dock,
+  .hero-cta-row,
+  .hero-next,
+  .hero-fabric {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  /* Paper is the page: no tinted box stopping short of the margins
+     when background graphics are on. */
+  html,
+  body {
+    background: transparent !important;
+  }
+
+  /* The identity mark keeps its colors; everything else follows the
+     browser's background-graphics setting. */
+  .papel-band {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Framer reveals that never ran (sections below the fold) still hold
+     opacity 0 inline. Paper shows everything. */
+  main [style*="opacity"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Hero: the phone layout, portrait beside the name. */
+  .hero {
+    padding: var(--space-6) 0 var(--space-4);
+  }
+  .hero-grid {
+    display: block;
+  }
+  .hero-id {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+    margin-bottom: var(--space-4);
+  }
+  .hero-portrait {
+    display: block;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    object-fit: cover;
+    object-position: center 15%;
+  }
+  .hero-name {
+    font-size: 2rem;
+    line-height: 1;
+    margin: 0 0 var(--space-2);
+    max-width: none;
+  }
+  .hero-role {
+    margin: 0;
+  }
+  .hero-lede {
+    font-size: 1rem;
+    line-height: 1.55;
+    max-width: none;
+  }
+  .print-contact {
+    margin: var(--space-4) 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--color-text-muted);
+  }
+
+  .section {
+    padding: var(--space-6) 0;
+    max-width: none;
+  }
+  .section-headline,
+  .cap-title,
+  .case h3 {
+    break-after: avoid;
+  }
+  .cap-row,
+  .case,
+  .case-proof {
+    break-inside: avoid;
+  }
+  .cap-row {
+    padding: var(--space-4) 0;
+  }
+  .case {
+    padding: var(--space-5) 0;
+  }
+
+  /* Plan: no horizontal scroll on paper. Lines wrap with a hanging
+     indent and the comment drops to its own line, as on phones. The
+     block may split across pages (it is taller than what is left under
+     its heading); single lines never do. */
+  .section-lede {
+    break-after: avoid;
+  }
+  .plan-line {
+    break-inside: avoid;
+  }
+  .plan-lines {
+    overflow: visible;
+  }
+  .plan-line {
+    white-space: normal;
+    width: auto;
+    min-width: 0;
+    padding-left: calc(var(--space-5) + 1.25rem);
+    text-indent: -1.25rem;
+    line-height: 1.6;
+  }
+  .plan-comment {
+    display: block;
+    text-indent: 0;
+  }
+
+  /* The one external link, spelled out in full on its own line. */
+  .case-proof-head {
+    flex-wrap: wrap;
+  }
+  .case-proof-link {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .case-proof-link::after {
+    content: attr(href);
+    display: block;
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .colophon {
+    padding: var(--space-5) 0 0;
+    max-width: none;
+  }
 }

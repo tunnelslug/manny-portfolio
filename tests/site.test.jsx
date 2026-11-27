@@ -356,6 +356,83 @@ describe('session audit log', () => {
   })
 })
 
+describe('audit log export', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    resetAudit()
+  })
+
+  it('downloads the session as JSON, with the export itself as the last event', async () => {
+    const user = userEvent.setup()
+    const blobs = []
+    const clicked = []
+    const { createObjectURL, revokeObjectURL } = URL
+    URL.createObjectURL = vi.fn((blob) => { blobs.push(blob); return 'blob:session' })
+    URL.revokeObjectURL = vi.fn()
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+      clicked.push(this)
+    })
+    try {
+      render(<App />)
+      await user.click(screen.getByRole('button', { name: /access logged/i }))
+      await user.click(screen.getByRole('button', { name: /export \.json/i }))
+
+      expect(clicked).toHaveLength(1)
+      expect(clicked[0].download).toMatch(/^mannyflo-session-\d{8}-\d{6}\.json$/)
+      expect(clicked[0].getAttribute('href')).toBe('blob:session')
+
+      const file = JSON.parse(await blobs[0].text())
+      expect(file.source).toBe('mannyflo.com')
+      expect(file.scope).toMatch(/nothing was sent to a server/)
+      const actions = file.events.map((e) => e.action)
+      expect(actions[0]).toBe('session.issued')
+      expect(actions.at(-1)).toBe('log.exported')
+      expect(file.events.at(-1).detail).toBe(clicked[0].download)
+      expect(() => new Date(file.events[0].at).toISOString()).not.toThrow()
+    } finally {
+      clickSpy.mockRestore()
+      URL.createObjectURL = createObjectURL
+      URL.revokeObjectURL = revokeObjectURL
+    }
+  })
+})
+
+describe('copy email', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    resetAudit()
+  })
+
+  it('copies the address, announces it, and logs contact.copied', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /copy email address/i }))
+
+    expect(await navigator.clipboard.readText()).toBe(contactEmail)
+    expect(await screen.findByText(`Copied ${contactEmail}`)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /access logged/i }))
+    const rows = within(screen.getByRole('list', { name: /session events/i })).getAllByRole('listitem')
+    expect(rows.some((r) => r.textContent.includes('contact.copied'))).toBe(true)
+  })
+
+  it('keeps Get in Touch as a mailto link', () => {
+    render(<App />)
+    expect(screen.getAllByRole('link', { name: /get in touch/i })[0]).toHaveAttribute('href', contactMailto)
+  })
+})
+
+describe('print', () => {
+  it('carries contact details as text for paper copies', () => {
+    const { container } = render(<App />)
+    const line = container.querySelector('.print-only.print-contact')
+    expect(line).not.toBeNull()
+    expect(line).toHaveTextContent(contactEmail)
+    expect(line).toHaveTextContent('linkedin.com/in/mannyflores11')
+    expect(line).toHaveTextContent('github.com/tunnelslug')
+  })
+})
+
 describe('access fabric', () => {
   beforeEach(() => {
     localStorage.clear()

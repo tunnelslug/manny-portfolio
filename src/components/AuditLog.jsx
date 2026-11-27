@@ -1,5 +1,22 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { useAuditLog, formatTime } from '../lib/audit';
+import { audit, auditExport, exportFilename, useAuditLog, formatTime } from '../lib/audit';
+
+/* Save the session as a JSON file. The export is itself an event, logged
+   first so the file includes it. Blob + anchor: nothing leaves the
+   browser except to the visitor's own downloads folder. */
+const downloadSession = () => {
+  const filename = exportFilename();
+  audit('log.exported', filename);
+  const blob = new Blob([JSON.stringify(auditExport(), null, 2) + '\n'], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+};
 
 /* "access logged" in the masthead, made literal. Opens a panel listing the
    visitor's own session events. Client-side only. */
@@ -56,7 +73,17 @@ const AuditLog = () => {
             </li>
           ))}
         </ol>
-        <div className="audit-foot">kept in this tab only · nothing leaves the browser</div>
+        <div className="audit-foot">
+          <span>kept in this tab only · nothing is sent anywhere</span>
+          <button
+            type="button"
+            className="audit-export"
+            onClick={downloadSession}
+            title="Download this session's events as a JSON file"
+          >
+            export .json
+          </button>
+        </div>
       </div>
     </div>
   );
