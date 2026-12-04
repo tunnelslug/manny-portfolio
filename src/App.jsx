@@ -195,8 +195,10 @@ const App = () => {
     if (!valid) return;
     const el = document.getElementById(hash);
     if (el) {
-      setActiveSection(hash);
-      requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+      requestAnimationFrame(() => {
+        setActiveSection(hash);
+        el.scrollIntoView({ block: 'start' });
+      });
     }
   }, []);
 
