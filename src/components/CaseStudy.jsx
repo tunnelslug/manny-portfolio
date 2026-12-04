@@ -19,7 +19,7 @@ const CaseStudy = ({ title, status, description, tags, proof, onFollow }) => {
           ))}
         </div>
       </div>
-      <aside className="case-proof" aria-label={`${proof.kind} for ${typeof title === 'string' ? title : 'this work'}`}>
+      <div className="case-proof" role="group" aria-label={`${proof.kind} for ${typeof title === 'string' ? title : 'this work'}`}>
         <div className="case-proof-head">
           <span className="case-proof-kind">{proof.kind}</span>
           {proof.link && (
@@ -43,7 +43,7 @@ const CaseStudy = ({ title, status, description, tags, proof, onFollow }) => {
             </div>
           ))}
         </dl>
-      </aside>
+      </div>
     </article>
   );
 };

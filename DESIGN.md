@@ -10,7 +10,7 @@ colors:
   bg-dark: "oklch(15.5% 0.010 50)"
   bg-2-dark: "oklch(18.8% 0.011 55)"
   ink-dark: "oklch(92% 0.010 75)"
-  accent-light: "oklch(56% 0.145 42)"
+  accent-light: "oklch(54% 0.145 42)"
   accent-dark: "oklch(70% 0.135 48)"
   grant-light: "oklch(46% 0.105 150)"
   revoke-light: "oklch(48% 0.150 27)"
@@ -81,7 +81,7 @@ This system replaced the Roma "El Cuaderno" editorial direction (serif magazine,
 
 - **Bg / Bg-2**: page and panel surfaces, two levels only (Geist discipline: resist a third).
 - **Ink / Ink-muted / Ink-subtle**: three-step text scale; hierarchy comes from the scale, not from weight alone.
-- **Tezontle clay** (`oklch(56% 0.145 42)` light, `oklch(70% 0.135 48)` dark): the single accent. Named for the volcanic stone in Mexico City colonial walls; the surviving thread of the Feria brand system.
+- **Tezontle clay** (`oklch(54% 0.145 42)` light, `oklch(70% 0.135 48)` dark): the single accent. Light was 56% until 2026-12-03; that measured 4.35:1 as small text on `bg-2` panels (audit log actions, proof-panel labels), so it moved to 54% to clear 4.5:1. The translucent accent tints still derive from 56%. Named for the volcanic stone in Mexico City colonial walls; the surviving thread of the Feria brand system.
 - **Grant / Revoke / Pending**: each ships as fg + translucent bg pair (Primer triad pattern). Grant marks `+` plan lines and `operating` pills. Pending marks `~` lines and `building` / `expanding` / `hardening` pills. Revoke marks `-` lines only. Red is never used for emphasis or decoration.
 
 **The Papel Band Rule.** The 7-color papel picado stripe renders once, at the very top, matching the favicon. It is the identity mark and the only place those 7 hex values appear.

@@ -287,9 +287,10 @@ const App = () => {
         onClick={() => setIsMenuOpen(false)}
         aria-hidden="true"
       />
-      <div
+      <nav
         id="mobile-nav"
         className={`nav-mobile ${isMenuOpen ? 'open' : ''}`}
+        aria-label="Menu"
         aria-hidden={!isMenuOpen}
         inert={!isMenuOpen}
       >
@@ -309,7 +310,7 @@ const App = () => {
           <span className="nav-mobile-session"><span className="masthead-dot" aria-hidden="true">●</span> read-only · this tab</span>
           <AuditLog />
         </div>
-      </div>
+      </nav>
 
       <main id="main">
         {/* Hero / About. No entrance animation: the prerendered hero is

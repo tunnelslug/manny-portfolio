@@ -1101,8 +1101,10 @@ button:focus-visible {
   outline-offset: -2px;
 }
 
+/* Comments keep their line's color at full strength: dimming them pushed
+   grant and revoke text under 4.5:1 on the tinted line backgrounds. */
 .plan-comment {
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .plan-line--add {
@@ -1213,9 +1215,9 @@ button:focus-visible {
   color: var(--color-text);
   padding: var(--space-1) 0;
   border-bottom: 1px solid var(--color-border-strong);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Wraps instead of truncating, so the repo name survives user text
+     spacing (WCAG 1.4.12) on a narrow phone. */
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 

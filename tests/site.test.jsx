@@ -185,6 +185,56 @@ describe('plan diff integrity', () => {
   })
 })
 
+/* Text tokens checked against both surfaces they sit on, straight from
+   tokens.css. jsdom does not compute CSS, so the math lives here:
+   OKLCH -> linear sRGB -> WCAG relative luminance. */
+const tokenBlock = (css, opener) => {
+  const start = css.indexOf(opener)
+  return css.slice(start, css.indexOf('}', start))
+}
+const oklchToken = (block, name) => {
+  const m = block.match(new RegExp(`--${name}:\\s*oklch\\(([\\d.]+)%\\s+([\\d.]+)\\s+([\\d.]+)\\)`))
+  if (!m) throw new Error(`token ${name} not found`)
+  return [Number(m[1]) / 100, Number(m[2]), Number(m[3])]
+}
+const luminance = ([L, C, h]) => {
+  const a = C * Math.cos((h * Math.PI) / 180)
+  const b = C * Math.sin((h * Math.PI) / 180)
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const clamp = (v) => Math.min(1, Math.max(0, v))
+  const r = clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)
+  const g = clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)
+  const bl = clamp(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+}
+const contrast = (x, y) => {
+  const [hi, lo] = [luminance(x), luminance(y)].sort((p, q) => q - p)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+describe('contrast tokens (WCAG 2.1 AA)', () => {
+  const css = repoFile('src/styles/tokens.css')
+  const themes = { light: tokenBlock(css, ':root {'), dark: tokenBlock(css, '.dark, :root.dark {') }
+
+  for (const [theme, block] of Object.entries(themes)) {
+    for (const surface of ['color-bg', 'color-bg-2']) {
+      for (const text of ['color-text', 'color-text-muted', 'color-text-subtle', 'color-accent']) {
+        it(`${theme}: ${text} on ${surface} clears 4.5:1`, () => {
+          expect(contrast(oklchToken(block, text), oklchToken(block, surface))).toBeGreaterThanOrEqual(4.5)
+        })
+      }
+    }
+  }
+
+  it('plan comments are not dimmed below their line color', () => {
+    const rule = repoFile('src/styles/app.css').match(/\.plan-comment \{([^}]*)\}/)[1]
+    const opacity = rule.match(/opacity:\s*([\d.]+)/)
+    expect(opacity ? Number(opacity[1]) : 1).toBe(1)
+  })
+})
+
 describe('session audit log', () => {
   beforeEach(() => {
     localStorage.clear()
