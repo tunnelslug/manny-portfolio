@@ -93,7 +93,8 @@ describe('App', () => {
 
   it('hero leads with workforce identity, not AI tools held to a bar', () => {
     render(<App />)
-    expect(screen.getByText(/Ten years of workforce identity across fintech and healthcare/i)).toBeInTheDocument()
+    expect(screen.getByText(/Workforce identity is what I do: exactly the access the work needs/i)).toBeInTheDocument()
+    expect(screen.getByText(/I build it as code in Terraform, so it isn't tied to one vendor/)).toBeInTheDocument()
     expect(screen.queryByText(/hold AI tools to the same bar/i)).not.toBeInTheDocument()
     expect(screen.getByText(/Senior Systems Engineer · Corporate Systems Lead, Robinhood/)).toBeInTheDocument()
   })

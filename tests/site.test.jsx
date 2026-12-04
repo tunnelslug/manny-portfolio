@@ -23,7 +23,7 @@ describe('workforce identity positioning', () => {
   it('hero lede names workforce identity, SCIM, Terraform, and Okta, and no agent pitch', () => {
     const { container } = render(<App />)
     const lede = container.querySelector('.hero-lede').textContent
-    expect(lede).toMatch(/workforce identity/)
+    expect(lede).toMatch(/workforce identity/i)
     expect(lede).toMatch(/SCIM/)
     expect(lede).toMatch(/Terraform/)
     expect(lede).toMatch(/Okta/)
