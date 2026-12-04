@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { LazyMotion, domAnimation, m, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import ResumeDialog from './components/ResumeDialog';
 import CaseStudy from './components/CaseStudy';
 import ThemeToggle from './components/ThemeToggle';
 import FramerButton from './components/FramerButton';
@@ -19,6 +18,21 @@ import {
   projects,
   contactMailto,
 } from './content/portfolio';
+
+/* The resume dialog (and Radix with it) loads off the critical path: the
+   browser fetches it once idle, so the first open is still instant. */
+const loadResumeDialog = () => import('./components/ResumeDialog');
+const preloadResumeDialog = () => {
+  loadResumeDialog().catch(() => {});
+};
+// A tab left open across a deploy can ask for a chunk that no longer exists.
+// Fall back to the PDF itself instead of unmounting the whole page.
+const ResumeDialog = lazy(() =>
+  loadResumeDialog().catch(() => {
+    window.location.assign('/resume.pdf');
+    return { default: () => null };
+  })
+);
 
 const IconArrow = () => <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />;
 
@@ -108,6 +122,8 @@ const App = () => {
   const [activeSection, setActiveSection] = useState('about');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
+  // Stays true after the first open so Radix can run its close transition.
+  const [resumeMounted, setResumeMounted] = useState(false);
   const [live, setLive] = useState(false);
   const [ctaOnScreen, setCtaOnScreen] = useState(true);
   const shouldReduceMotion = useReducedMotion();
@@ -121,6 +137,17 @@ const App = () => {
   // The fabric draws in once the page has painted.
   useEffect(() => {
     const id = setTimeout(() => setLive(true), 220);
+    return () => clearTimeout(id);
+  }, []);
+
+  // Fetch the resume dialog once the browser is idle. Covers every way in,
+  // including the mobile dock, where there is no hover to preload on.
+  useEffect(() => {
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(preloadResumeDialog);
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(preloadResumeDialog, 1500);
     return () => clearTimeout(id);
   }, []);
 
@@ -146,25 +173,28 @@ const App = () => {
   }, []);
 
   // Sync active nav item to scroll position; log each section entered.
+  // One observer watches every section; entries arrive in observe order, the
+  // same order the old per-section observers fired in.
   useEffect(() => {
-    const observers = NAV_SECTIONS.map(({ id }) => {
-      const el = document.getElementById(id);
-      if (!el) return null;
-      const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry.isIntersecting) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const { id } = entry.target;
           setActiveSection(id);
           if (lastViewed.current !== id) {
             lastViewed.current = id;
             audit('section.viewed', `#${id}`);
           }
-        },
-        { rootMargin: '-15% 0px -25% 0px', threshold: 0 }
-      );
-      obs.observe(el);
-      return obs;
+        }
+      },
+      { rootMargin: '-15% 0px -25% 0px', threshold: 0 }
+    );
+    NAV_SECTIONS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
     });
-    return () => observers.forEach(o => o?.disconnect());
+    return () => obs.disconnect();
   }, []);
 
   const scrollToSection = (sectionId) => {
@@ -203,6 +233,7 @@ const App = () => {
 
   const openResume = () => {
     audit('resume.opened', '/resume.pdf');
+    setResumeMounted(true);
     setResumeOpen(true);
   };
 
@@ -553,7 +584,11 @@ const App = () => {
         onFollow={followed}
       />
 
-      <ResumeDialog open={resumeOpen} onOpenChange={setResumeOpen} />
+      {resumeMounted && (
+        <Suspense fallback={null}>
+          <ResumeDialog open={resumeOpen} onOpenChange={setResumeOpen} />
+        </Suspense>
+      )}
     </LazyMotion>
   );
 };

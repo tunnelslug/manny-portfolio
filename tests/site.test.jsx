@@ -132,6 +132,33 @@ describe('resume kept out of search', () => {
   })
 })
 
+describe('static asset caching', () => {
+  const cacheFor = (source) => {
+    const config = JSON.parse(repoFile('vercel.json'))
+    const entry = config.headers.find((h) => h.source === source)
+    return entry?.headers.find((h) => h.key === 'Cache-Control')?.value
+  }
+
+  it('caches self-hosted fonts for a year', () => {
+    expect(cacheFor('/fonts/(.*)')).toBe('public, max-age=31536000, immutable')
+  })
+
+  // Portrait filenames carry no content hash, so they must stay revalidatable.
+  it('caches portraits briefly and never as immutable', () => {
+    const value = cacheFor('/(.*).webp')
+    expect(value).toMatch(/max-age=86400/)
+    expect(value).toMatch(/stale-while-revalidate=/)
+    expect(value).not.toMatch(/immutable/)
+  })
+
+  // The prerendered dist/bio/index.html wins over this, but the rewrite keeps
+  // /bio alive if the prerender step ever stops writing that file.
+  it('keeps the /bio rewrite as a fallback', () => {
+    const config = JSON.parse(repoFile('vercel.json'))
+    expect(config.rewrites).toContainEqual({ source: '/bio', destination: '/index.html' })
+  })
+})
+
 describe('AI platform identity', () => {
   it('uses that phrase everywhere, not tooling governance or AI agents', () => {
     const ai = capabilities.find((c) => /AI/i.test(c.title))
