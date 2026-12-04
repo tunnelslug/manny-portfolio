@@ -131,6 +131,8 @@ Configured in `vercel.json`:
 
 **Add a case study**: append to `projects` in `src/content/portfolio.js` with `title`, `desc`, `tags`, and a `proof` (`kind`, `lines` as `[key, value]` pairs, optional `link`). No proof, no entry; proof never introduces a number that is not already on the resume.
 
+**Link a public repo**: export it from `src/content/portfolio.js` as `{ href, label }` (see `oktaTerraformRepo`), then set it as `repo` on the capability it proves (shown under the tool chips) and as `proof.link` on its case study. One object, so the two links can't drift apart.
+
 **Add a plan line**: append to `planLines` in `src/content/portfolio.js` and update `planAriaLabel` to match. If it is an add/change/destroy line, update the summary line too (a test checks the counts).
 
 **Add a fabric node**: append to `fabricNodes` in `src/content/portfolio.js`. Only systems already named in a capability row or its tool chips; pick `x, y` inside the 420x440 viewBox and a `labelPos` (`above`, `below`, `left`, `right`).

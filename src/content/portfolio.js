@@ -27,14 +27,23 @@ export const sectionCopy = {
   },
 };
 
+/* The public artifact behind "Okta as Terraform". Linked from the Okta
+   capability row and the Building now case study, so it is one object. */
+export const oktaTerraformRepo = {
+  href: 'https://github.com/tunnelslug/okta-terraform-foundation',
+  label: 'okta-terraform-foundation',
+};
+
 /* What he can own. `tools` are the chips that used to live in a separate
-   Stack section; they belong next to the capability they serve. */
+   Stack section; they belong next to the capability they serve. `repo` is
+   an optional public artifact shown under the chips. */
 export const capabilities = [
   {
     state: 'operating',
     title: 'Identity platform (Okta)',
     desc: "Lead owner of the tenant, setting direction with Security: the roadmap and build-vs-buy calls, admin roles and change control, the vendor, licenses, and cost. SAML, OAuth 2.0, OIDC, and SCIM to everything downstream, AWS and GitHub included, on a standard pattern app owners can follow without waiting on us. The whole lifecycle from Workday: birthright access, joiners, movers, leavers, rehires, service accounts, and the edge cases SCIM can't reach, closed with Okta Workflows and Python.",
     tools: ['Okta OIE', 'SAML 2.0', 'OIDC', 'OAuth 2.0', 'SCIM', 'Okta Workflows', 'Workday', 'AWS', 'GitHub', 'Python'],
+    repo: oktaTerraformRepo,
   },
   {
     state: 'operating',
@@ -141,7 +150,7 @@ export const projects = [
     tags: ['Okta', 'Terraform', 'CI'],
     proof: {
       kind: 'artifact',
-      link: { href: 'https://github.com/tunnelslug/okta-terraform-foundation', label: 'okta-terraform-foundation' },
+      link: oktaTerraformRepo,
       lines: [
         ['live/<env>/', 'one stack per concern, each with its own state'],
         ['identity', 'groups · group rules · authenticators · zones'],

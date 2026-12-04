@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event'
 import App from '../src/App.jsx'
 import BioPage from '../src/pages/BioPage.jsx'
 import { resetAudit } from '../src/lib/audit.js'
-import { capabilities, projects, planLines, fabricNodes, fabricDefaultReadout, fabricCompactReadout, planAriaLabel, contactEmail, contactMailto, sectionCopy } from '../src/content/portfolio.js'
+import { capabilities, projects, planLines, fabricNodes, fabricDefaultReadout, fabricCompactReadout, planAriaLabel, contactEmail, contactMailto, sectionCopy, oktaTerraformRepo } from '../src/content/portfolio.js'
 
 vi.mock('@vercel/analytics/react', () => ({ Analytics: () => null }))
 vi.mock('@vercel/speed-insights/react', () => ({ SpeedInsights: () => null }))
@@ -62,6 +62,18 @@ describe('workforce identity positioning', () => {
 
     const copy = capabilities.map((c) => `${c.title} ${c.desc} ${c.tools.join(' ')}`).join(' ')
     expect(copy).not.toMatch(/Webflow|Vercel|[\u2013\u2014]/)
+  })
+})
+
+describe('Okta as Terraform repo', () => {
+  it('is linked from the Okta capability row and the case study, same URL', () => {
+    const { container } = render(<App />)
+    const okta = [...container.querySelectorAll('.cap-row')].find((r) => r.textContent.includes('Identity platform (Okta)'))
+    const link = within(okta).getByRole('link', { name: oktaTerraformRepo.label })
+    expect(link).toHaveAttribute('href', oktaTerraformRepo.href)
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(projects[0].proof.link).toBe(oktaTerraformRepo)
+    expect(capabilities.filter((c) => c.repo)).toHaveLength(1)
   })
 })
 

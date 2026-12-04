@@ -452,6 +452,20 @@ const App = () => {
                       <li key={tool} className="chip">{tool}</li>
                     ))}
                   </ul>
+                  {item.repo && (
+                    <div className="cap-repo">
+                      <span className="cap-repo-key">okta as terraform · public</span>
+                      <a
+                        href={item.repo.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={followed(item.repo.label)}
+                      >
+                        {item.repo.label}
+                        <span aria-hidden="true"> ↗</span>
+                      </a>
+                    </div>
+                  )}
                 </div>
                 <span className={`pill pill--${item.state}`}>{item.state}</span>
               </m.div>
