@@ -332,7 +332,10 @@ describe('session audit log', () => {
     const user = userEvent.setup()
     render(<App />)
     await user.click(screen.getAllByRole('button', { name: /^resume$/i })[0])
+    // The dialog loads lazily: Escape before it mounts would close nothing.
+    await screen.findByRole('dialog')
     await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /access logged/i }))
 
     const list = screen.getByRole('list', { name: /session events/i })
