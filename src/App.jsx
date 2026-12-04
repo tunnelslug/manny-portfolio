@@ -434,7 +434,6 @@ const App = () => {
               >
                 Resume <IconArrow />
               </FramerButton>
-              <CopyEmailButton />
               <FramerButton
                 href="https://linkedin.com/in/mannyflores11"
                 target="_blank"
@@ -467,6 +466,7 @@ const App = () => {
                 <span className="cta-label-long">Get in Touch</span>
                 <span className="cta-label-short">Email</span>
               </FramerButton>
+              <CopyEmailButton />
             </m.div>
 
             {/* Under the actions on a phone, this says what follows. Always in

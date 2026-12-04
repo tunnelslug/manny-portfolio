@@ -772,7 +772,7 @@ button:focus-visible {
   display: none;
 }
 
-/* Copy-email: an icon square beside the primary action, ghost border,
+/* Copy-email: an icon square right after "Get in Touch", ghost border,
    stretched to the row height. Clay on hover and once copied. */
 .copy-email {
   display: inline-flex;
@@ -1521,14 +1521,13 @@ a.btn-ghost:hover {
     width: 100%;
     white-space: nowrap;
   }
-  /* Primary takes three columns; copy-email sits in the fourth, lined
-     up with Resume below. */
   .hero-cta-row .btn {
-    grid-column: 1 / 4;
+    grid-column: 1 / -1;
   }
+  /* Phones open mailto in the mail app, so the copy square only earns
+     its place on desktop, where a work laptop may have no mail client. */
   .hero-cta-row .copy-email {
-    width: 100%;
-    min-height: 44px;
+    display: none;
   }
   .cta-label-long { display: none; }
   .cta-label-short { display: inline; }
