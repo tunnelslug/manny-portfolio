@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, FileText } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
 import { GithubIcon, LinkedinIcon, XIcon } from './icons/BrandIcons';
 import { contactMailto } from '../content/portfolio';
 
@@ -15,9 +15,9 @@ const MobileDock = ({ visible, onResume, onFollow }) => {
       aria-hidden={!visible}
       data-testid="mobile-dock"
     >
-      <a className="dock-primary" href={contactMailto} onClick={onFollow('mailto')} tabIndex={tab}>
-        Get in Touch <ArrowRight size={16} aria-hidden="true" />
-      </a>
+      <button type="button" className="dock-primary" onClick={onResume} tabIndex={tab}>
+        Resume <ArrowRight size={16} aria-hidden="true" />
+      </button>
       <a
         className="dock-item"
         href="https://linkedin.com/in/mannyflores11"
@@ -51,10 +51,10 @@ const MobileDock = ({ visible, onResume, onFollow }) => {
         <XIcon size={18} />
         <span>X</span>
       </a>
-      <button type="button" className="dock-item" onClick={onResume} tabIndex={tab}>
-        <FileText size={18} aria-hidden="true" />
-        <span>Resume</span>
-      </button>
+      <a className="dock-item" href={contactMailto} onClick={onFollow('mailto')} tabIndex={tab}>
+        <Mail size={18} aria-hidden="true" />
+        <span>Email</span>
+      </a>
     </nav>
   );
 };

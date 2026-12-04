@@ -361,8 +361,11 @@ const App = () => {
             </m.div>
 
             <m.div ref={ctaRef} className="hero-cta-row" variants={fade}>
-              <FramerButton href={contactMailto} onClick={followed('mailto')}>
-                Get in Touch <IconArrow />
+              <FramerButton
+                href="/resume.pdf"
+                onClick={(e) => { e.preventDefault(); openResume(); }}
+              >
+                Resume <IconArrow />
               </FramerButton>
               <FramerButton
                 href="https://linkedin.com/in/mannyflores11"
@@ -391,12 +394,10 @@ const App = () => {
               >
                 X
               </FramerButton>
-              <FramerButton
-                variant="ghost"
-                href="/resume.pdf"
-                onClick={(e) => { e.preventDefault(); openResume(); }}
-              >
-                Resume
+              {/* Phones fit four ghosts in one row, so the label shortens there. */}
+              <FramerButton href={contactMailto} variant="ghost" onClick={followed('mailto')}>
+                <span className="cta-label-long">Get in Touch</span>
+                <span className="cta-label-short">Email</span>
               </FramerButton>
             </m.div>
 

@@ -79,6 +79,18 @@ describe('App', () => {
     expect(mail).toHaveAttribute('href', 'mailto:mannyflores1193@gmail.com')
   })
 
+  it('Resume is the primary hero action and Get in Touch is a ghost', () => {
+    const { container } = render(<App />)
+    const row = container.querySelector('.hero-cta-row')
+    const [first, ...rest] = row.querySelectorAll('a, button')
+    expect(first).toHaveTextContent(/^Resume$/)
+    expect(first).toHaveClass('btn')
+    expect(first).toHaveAttribute('href', '/resume.pdf')
+    const mail = rest.find((el) => el.getAttribute('href') === 'mailto:mannyflores1193@gmail.com')
+    expect(mail).toHaveClass('btn-ghost')
+    expect(mail).toHaveTextContent(/Get in Touch/)
+  })
+
   it('hero leads with workforce identity, not AI tools held to a bar', () => {
     render(<App />)
     expect(screen.getByText(/Ten years of workforce identity across fintech and healthcare/i)).toBeInTheDocument()

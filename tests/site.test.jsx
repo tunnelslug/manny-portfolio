@@ -258,9 +258,10 @@ describe('mobile dock', () => {
     const { act } = await import('@testing-library/react')
     act(() => io.cb([{ isIntersecting: false, intersectionRatio: 0 }]))
     expect(dock).toHaveAttribute('aria-hidden', 'false')
-    expect(within(dock).getByRole('link', { name: /get in touch/i })).toHaveAttribute('href', contactMailto)
+    expect(within(dock).getByRole('link', { name: /email/i })).toHaveAttribute('href', contactMailto)
     expect(within(dock).getByRole('link', { name: /^x$/i })).toHaveAttribute('href', 'https://x.com/Mannyflo')
-    expect(within(dock).getByRole('button', { name: /resume/i })).toBeInTheDocument()
+    const resume = within(dock).getByRole('button', { name: /resume/i })
+    expect(resume).toHaveClass('dock-primary')
 
     act(() => io.cb([{ isIntersecting: true, intersectionRatio: 1 }]))
     expect(dock).toHaveAttribute('aria-hidden', 'true')

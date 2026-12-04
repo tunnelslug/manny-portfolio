@@ -117,6 +117,7 @@ Flat by default. Hairline borders (`--color-border`, translucent ink) do all str
 - **Case studies** (`.case`, `CaseStudy.jsx`, data in `projects`): hairline rows, prose left and a proof column right (`.case-proof`, bg-2 panel). The proof is `kind` (`artifact`, `shape`, `surface`) plus key/value mono lines, and for an artifact a link; the only external repo linked is `tunnelslug/okta-terraform-foundation`, whose column lists the stack split from its README. Proof adds no numbers and no new claims; it shows the shape of what already appears in the prose. No proof, no entry. Under 900px the column stacks below the prose.
 - **Footer**: one mono meta line only: copyright left, `exit 0` right. The owner removed the principles/manifesto block entirely ("looks lame") and the Set in / Built with / Built for colophon grid; do not reintroduce either.
 - **Buttons**: primary ink-filled with clay ink-fill hover (FramerButton overlay), ghost 1.5px ink border. 6px radius.
+- **Primary action is Resume** (owner decision 2026-12-03). Hero: Resume (primary, opens the dialog), then LinkedIn, GitHub, X, and the email ghost, which reads "Get in Touch" on desktop and "Email" below 768px so four ghosts fit one row at 360px. The phone dock mirrors it: Resume is the wide primary, Email is an icon item; under 380px the primary drops its arrow so all five fit.
 - **Resume dialog**: unchanged Radix pattern, panel on bg with strong border.
 
 ## 6. Do's and Don'ts
