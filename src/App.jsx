@@ -351,10 +351,11 @@ const App = () => {
 
               <m.p className="hero-lede" variants={fade}>
                 Identity is what I do: who gets in, what they can touch, and how
-                access ends when they leave. Ten years of building that across fintech
-                and healthcare: sign-in and provisioning, governance and audit, acquired
-                companies folded into one standard, and AI platforms: accounts,
-                scopes, and an offboard like everyone else. The question never changes:{' '}
+                access ends when they leave. Ten years of workforce identity across
+                fintech and healthcare: SSO and SCIM provisioning, joiner, mover, and
+                leaver automation, identity and cloud IAM managed in Terraform,
+                governance and audit, and six acquired companies folded onto one
+                standard, across Okta, Entra ID, and Google. The question never changes:{' '}
                 <span className="accent">who, or what, is asking, what may it do, and can I prove it later</span>.
               </m.p>
             </m.div>

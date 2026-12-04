@@ -1,4 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../src/App.jsx'
@@ -8,6 +11,50 @@ import { capabilities, projects, planLines, fabricNodes, planAriaLabel, contactE
 
 vi.mock('@vercel/analytics/react', () => ({ Analytics: () => null }))
 vi.mock('@vercel/speed-insights/react', () => ({ SpeedInsights: () => null }))
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const repoFile = (rel) => readFileSync(path.join(repoRoot, rel), 'utf8')
+const metaContent = (html, attr, name) => {
+  const m = html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))
+  return m ? m[1] : null
+}
+
+describe('workforce identity positioning', () => {
+  it('hero lede names workforce identity, SCIM, Terraform, and Okta, and no agent pitch', () => {
+    const { container } = render(<App />)
+    const lede = container.querySelector('.hero-lede').textContent
+    expect(lede).toMatch(/workforce identity/)
+    expect(lede).toMatch(/SCIM/)
+    expect(lede).toMatch(/Terraform/)
+    expect(lede).toMatch(/Okta/)
+    expect(lede).not.toMatch(/Okta-first|MCP|agents/i)
+  })
+
+  it('index.html description and og:description lead with workforce identity and SCIM', () => {
+    const html = repoFile('index.html')
+    const description = metaContent(html, 'name', 'description')
+    const ogDescription = metaContent(html, 'property', 'og:description')
+    for (const text of [description, ogDescription]) {
+      expect(text).toMatch(/workforce identity/i)
+      expect(text).toContain('SCIM')
+    }
+    expect(metaContent(html, 'property', 'og:image:alt')).not.toContain('AI')
+  })
+})
+
+describe('resume kept out of search', () => {
+  it('robots.txt disallows /resume.pdf', () => {
+    const lines = repoFile('public/robots.txt').split('\n')
+    expect(lines).toContain('Disallow: /resume.pdf')
+  })
+
+  it('vercel.json sends X-Robots-Tag noindex on /resume.pdf', () => {
+    const config = JSON.parse(repoFile('vercel.json'))
+    const entry = config.headers.find((h) => h.source === '/resume.pdf')
+    const tag = entry.headers.find((h) => h.key === 'X-Robots-Tag')
+    expect(tag.value).toContain('noindex')
+  })
+})
 
 describe('AI platform identity', () => {
   it('uses that phrase everywhere, not tooling governance or AI agents', () => {

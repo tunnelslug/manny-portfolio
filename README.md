@@ -118,6 +118,7 @@ Configured in `vercel.json`:
 - `X-Content-Type-Options`: `nosniff`
 - `Referrer-Policy`: `strict-origin-when-cross-origin`
 - `Permissions-Policy`: `camera=(), microphone=(), geolocation=(), interest-cohort=()`
+- `X-Robots-Tag: noindex, nofollow, noarchive` on `/resume.pdf` only, paired with `Disallow: /resume.pdf` in `public/robots.txt`
 
 ## How to add X
 

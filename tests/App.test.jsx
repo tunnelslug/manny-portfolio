@@ -79,9 +79,9 @@ describe('App', () => {
     expect(mail).toHaveAttribute('href', 'mailto:mannyflores1193@gmail.com')
   })
 
-  it('hero names AI platforms, not AI tools held to a bar', () => {
+  it('hero leads with workforce identity, not AI tools held to a bar', () => {
     render(<App />)
-    expect(screen.getByText(/AI platforms: accounts, scopes, and an offboard like everyone else/i)).toBeInTheDocument()
+    expect(screen.getByText(/Ten years of workforce identity across fintech and healthcare/i)).toBeInTheDocument()
     expect(screen.queryByText(/hold AI tools to the same bar/i)).not.toBeInTheDocument()
     expect(screen.getByText(/Senior Systems Engineer · Corporate Systems Lead, Robinhood/)).toBeInTheDocument()
   })
