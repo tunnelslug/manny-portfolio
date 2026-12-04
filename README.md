@@ -8,14 +8,16 @@ Personal portfolio site for Manny Flores, Senior Systems Engineer.
 
 - React 19 + Vite 7 (SPA)
 - CSS variables (tokens) + scoped component primitives
-- `@vercel/analytics` + `@vercel/speed-insights`
 - Deployed on Vercel
 
 ## Structure
 
 ```
 manny-portfolio/
+├── .github/workflows/
+│   └── ci.yml           npm ci, audit, lint, test, build on push to main and every PR
 ├── public/              Static assets (logo, profile image, favicon)
+│   └── .well-known/security.txt  RFC 9116 contact; a test fails once it expires
 ├── src/
 │   ├── App.jsx          Single-page portfolio component
 │   ├── main.jsx         React entry
@@ -52,6 +54,10 @@ manny-portfolio/
 | `npm run lint` | ESLint across the repo |
 | `npm test` | Run vitest suite once |
 | `npm run test:watch` | Vitest in watch mode |
+
+CI (`.github/workflows/ci.yml`) runs the same steps on Node 22, the Vercel project's version, with a read-only token and actions pinned to commit SHAs. `npm audit --audit-level=high` is part of it, so a new high advisory fails the check until the dependency is bumped.
+
+`package.json` has `"overrides": { "vite": "$vite" }`. It pins the copy of Vite that Vitest depends on to the root one. Without it, npm 10 and 11 resolve Vite 8's optional devtools peers while updating Vitest and crash with `Cannot read properties of null (reading 'edgesOut')`.
 
 ## Design tokens
 
@@ -112,13 +118,15 @@ Nav buttons update the URL hash (`#capabilities`, `#plan`, `#building`) via `his
 
 Configured in `vercel.json`:
 
-- `Content-Security-Policy`: `default-src 'self'`; allows inline styles (required by component-level `style={{...}}`); fonts self-hosted under `/fonts` (no external font sources); analytics from `va.vercel-scripts.com` and `vitals.vercel-insights.com`
+- `Content-Security-Policy`: `default-src 'self'`; allows inline styles (required by component-level `style={{...}}`); fonts self-hosted under `/fonts` (no external font sources); no third-party origins anywhere (`connect-src 'self'`): the site sends no analytics or beacons
 - `Strict-Transport-Security`: `max-age=63072000; includeSubDomains; preload`
 - `X-Frame-Options`: `DENY`
 - `X-Content-Type-Options`: `nosniff`
 - `Referrer-Policy`: `strict-origin-when-cross-origin`
-- `Permissions-Policy`: `camera=(), microphone=(), geolocation=(), interest-cohort=()`
+- `Permissions-Policy`: `camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()`
 - `X-Robots-Tag: noindex, nofollow, noarchive` on `/resume.pdf` only, paired with `Disallow: /resume.pdf` in `public/robots.txt`
+
+`/.well-known/security.txt` points security reports at the same inbox as every other contact link. Its `Expires` is 2027-12-01; renew it before then (the test in `tests/site.test.jsx` fails once it is past or more than a year out).
 
 ## How to add X
 
@@ -143,10 +151,10 @@ Each axis scored 0–5; targeting ≥ 4.
 
 - **a11y**: WCAG 2.1 AA
 - **perf**: Lighthouse 90+, CWV green
-- **security**: headers configured, no secrets in client, deps audited
+- **security**: headers configured, no secrets in client, deps audited in CI, security.txt
 - **ux**: URL state, keyboard shortcuts, clear empty/loading states
 - **tests**: vitest + RTL + jsdom, critical-path coverage
-- **observability**: Vercel Analytics + Speed Insights
+- **observability**: none on purpose; the page makes no requests beyond its own assets, so the audit log's "nothing leaves the browser" is true of the whole page
 - **docs**: this README
 - **design-system**: tokens + primitives, no raw hex in components
 

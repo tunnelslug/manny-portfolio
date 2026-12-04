@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,9 +8,6 @@ import App from '../src/App.jsx'
 import BioPage from '../src/pages/BioPage.jsx'
 import { resetAudit } from '../src/lib/audit.js'
 import { capabilities, projects, planLines, fabricNodes, fabricDefaultReadout, fabricCompactReadout, planAriaLabel, contactEmail, contactMailto, sectionCopy, oktaTerraformRepo } from '../src/content/portfolio.js'
-
-vi.mock('@vercel/analytics/react', () => ({ Analytics: () => null }))
-vi.mock('@vercel/speed-insights/react', () => ({ SpeedInsights: () => null }))
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const repoFile = (rel) => readFileSync(path.join(repoRoot, rel), 'utf8')
@@ -62,6 +59,50 @@ describe('workforce identity positioning', () => {
 
     const copy = capabilities.map((c) => `${c.title} ${c.desc} ${c.tools.join(' ')}`).join(' ')
     expect(copy).not.toMatch(/Webflow|Vercel|[\u2013\u2014]/)
+  })
+})
+
+describe('nothing leaves the browser', () => {
+  const headerValue = (key) => {
+    const config = JSON.parse(repoFile('vercel.json'))
+    return config.headers.find((h) => h.source === '/(.*)').headers.find((h) => h.key === key).value
+  }
+
+  it('ships no analytics or beacon packages', () => {
+    const deps = Object.keys(JSON.parse(repoFile('package.json')).dependencies)
+    expect(deps.filter((d) => /analytics|insights|tag-?manager|segment|posthog|plausible/i.test(d))).toEqual([])
+  })
+
+  it('CSP allows no third-party origin and connects only to self', () => {
+    const csp = headerValue('Content-Security-Policy')
+    expect(csp).not.toMatch(/https?:\/\//)
+    expect(csp).toMatch(/connect-src 'self';/)
+    expect(csp).toMatch(/frame-ancestors 'none'/)
+  })
+
+  it('Permissions-Policy drops the dead FLoC key and denies the Topics API', () => {
+    const pp = headerValue('Permissions-Policy')
+    expect(pp).not.toContain('interest-cohort')
+    expect(pp).toContain('browsing-topics=()')
+  })
+})
+
+describe('security.txt', () => {
+  const txt = repoFile('public/.well-known/security.txt')
+  const field = (name) => txt.match(new RegExp(`^${name}: (.+)$`, 'm'))?.[1]
+
+  it('names the public inbox and its canonical URL', () => {
+    expect(field('Contact')).toBe(contactMailto)
+    expect(field('Canonical')).toBe('https://www.mannyflo.com/.well-known/security.txt')
+  })
+
+  // RFC 9116: Expires is required and should be under a year out. This
+  // fails once the date passes, on purpose: that is the renewal reminder.
+  it('has an Expires date in the future and under a year out', () => {
+    const expires = new Date(field('Expires'))
+    const now = new Date()
+    expect(expires.getTime()).toBeGreaterThan(now.getTime())
+    expect(expires.getTime() - now.getTime()).toBeLessThanOrEqual(366 * 24 * 3600 * 1000)
   })
 })
 

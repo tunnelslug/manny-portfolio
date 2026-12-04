@@ -1,0 +1,5 @@
+# Found a security issue on mannyflo.com? Thank you. Email me directly.
+Contact: mailto:mannyflores1193@gmail.com
+Expires: 2027-12-01T08:00:00.000Z
+Preferred-Languages: en, es
+Canonical: https://www.mannyflo.com/.well-known/security.txt
