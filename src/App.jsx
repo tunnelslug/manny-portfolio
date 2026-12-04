@@ -8,6 +8,7 @@ import CaseStudy from './components/CaseStudy';
 import ThemeToggle from './components/ThemeToggle';
 import FramerButton from './components/FramerButton';
 import IdentityGraph from './components/IdentityGraph';
+import SystemsStrip from './components/SystemsStrip';
 import AuditLog from './components/AuditLog';
 import MobileDock from './components/MobileDock';
 import { audit } from './lib/audit';
@@ -403,21 +404,23 @@ const App = () => {
               </FramerButton>
             </m.div>
 
-            {phone && (
-              /* The buttons are the last thing in a phone's first screen and
-                 read like the end of the page. This says what follows. */
-              <m.nav className="hero-next" aria-label="Sections below" variants={fade}>
-                <span className="hero-next-arrow" aria-hidden="true">↓</span>
-                {NAV_SECTIONS.filter((s) => s.id !== 'about').map((s, i) => (
-                  <React.Fragment key={s.id}>
-                    {i > 0 && <span className="hero-next-sep" aria-hidden="true">·</span>}
-                    <button type="button" className="hero-next-item" onClick={() => scrollToSection(s.id)}>
-                      {s.label}
-                    </button>
-                  </React.Fragment>
-                ))}
-              </m.nav>
-            )}
+            {/* Under the actions on a phone, this says what follows. Always in
+                the markup (CSS shows it under 769px) so the systems strip
+                below it is already in place before hydration. */}
+            <m.nav className="hero-next" aria-label="Sections below" variants={fade}>
+              <span className="hero-next-arrow" aria-hidden="true">↓</span>
+              {NAV_SECTIONS.filter((s) => s.id !== 'about').map((s, i) => (
+                <React.Fragment key={s.id}>
+                  {i > 0 && <span className="hero-next-sep" aria-hidden="true">·</span>}
+                  <button type="button" className="hero-next-item" onClick={() => scrollToSection(s.id)}>
+                    {s.label}
+                  </button>
+                </React.Fragment>
+              ))}
+            </m.nav>
+
+            {/* The access fabric for phones: same systems, no SVG, no motion. */}
+            <SystemsStrip />
 
             {!phone && (
               <m.figure className="hero-fabric" variants={fade}>

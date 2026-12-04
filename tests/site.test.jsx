@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event'
 import App from '../src/App.jsx'
 import BioPage from '../src/pages/BioPage.jsx'
 import { resetAudit } from '../src/lib/audit.js'
-import { capabilities, projects, planLines, fabricNodes, planAriaLabel, contactEmail, contactMailto, sectionCopy } from '../src/content/portfolio.js'
+import { capabilities, projects, planLines, fabricNodes, fabricDefaultReadout, fabricCompactReadout, planAriaLabel, contactEmail, contactMailto, sectionCopy } from '../src/content/portfolio.js'
 
 vi.mock('@vercel/analytics/react', () => ({ Analytics: () => null }))
 vi.mock('@vercel/speed-insights/react', () => ({ SpeedInsights: () => null }))
@@ -246,11 +246,83 @@ describe('access fabric', () => {
 
   it('pins a node on click and shows its brief in the readout', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    const { container } = render(<App />)
     const okta = screen.getByRole('button', { name: /^okta,/i })
     await user.click(okta)
     expect(okta).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText(fabricNodes[0].detail, { exact: false })).toBeInTheDocument()
+    const shown = container.querySelector('.ig-readouts .ig-readout.is-shown')
+    expect(shown.textContent).toContain(fabricNodes[0].detail)
+  })
+
+  it('keeps the desktop idle hint as hover or click', () => {
+    const { container } = render(<App />)
+    expect(fabricDefaultReadout).toBe('systems in scope · hover or click one')
+    expect(container.querySelector('.ig-readouts .ig-readout.is-shown').textContent).toBe(fabricDefaultReadout)
+  })
+})
+
+describe('compact systems strip (phones)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    resetAudit()
+  })
+
+  const strip = (container) => container.querySelector('.hero-systems')
+  const chips = (container) => within(strip(container)).getAllByRole('button')
+  const shownReadout = (container) =>
+    strip(container).querySelector('.hero-systems-readout.is-shown').textContent
+
+  it('ships in the markup, one button per system in scope, in fabric order', () => {
+    const { container } = render(<App />)
+    expect(screen.getByRole('group', { name: 'Systems in scope' })).toBe(strip(container))
+    const buttons = chips(container)
+    expect(buttons.map(b => b.textContent)).toEqual(fabricNodes.map(n => n.label))
+    for (const b of buttons) {
+      expect(b.tagName).toBe('BUTTON')
+      expect(b).toHaveAttribute('type', 'button')
+      expect(b).toHaveAttribute('aria-pressed', 'false')
+    }
+  })
+
+  it('idles on the tap hint, not the desktop hover hint', () => {
+    const { container } = render(<App />)
+    expect(fabricCompactReadout).toBe('systems in scope · tap one')
+    expect(shownReadout(container)).toBe(fabricCompactReadout)
+    expect(strip(container).textContent).not.toContain(fabricDefaultReadout)
+  })
+
+  it('pins with Enter, unpins with Space, and Tab walks the row', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+    const [first, second] = chips(container)
+
+    first.focus()
+    await user.keyboard('{Enter}')
+    expect(first).toHaveAttribute('aria-pressed', 'true')
+    expect(shownReadout(container)).toBe(fabricNodes[0].detail)
+
+    await user.keyboard(' ')
+    expect(first).toHaveAttribute('aria-pressed', 'false')
+    expect(shownReadout(container)).toBe(fabricCompactReadout)
+
+    await user.tab()
+    expect(second).toHaveFocus()
+    await user.keyboard(' ')
+    expect(second).toHaveAttribute('aria-pressed', 'true')
+    expect(first).toHaveAttribute('aria-pressed', 'false')
+    expect(shownReadout(container)).toBe(fabricNodes[1].detail)
+  })
+
+  it('records graph.inspected in the session audit log, like the desktop nodes', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+    await user.click(chips(container)[1])
+    await user.click(screen.getByRole('button', { name: /access logged/i }))
+
+    const rows = within(screen.getByRole('list', { name: /session events/i })).getAllByRole('listitem')
+    const inspected = rows.filter(r => r.textContent.includes('graph.inspected'))
+    expect(inspected).toHaveLength(1)
+    expect(inspected[0]).toHaveTextContent(fabricNodes[1].id)
   })
 })
 

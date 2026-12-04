@@ -249,3 +249,5 @@ export const fabricNodes = [
 
 /* Under the graph when nothing is selected. */
 export const fabricDefaultReadout = 'systems in scope · hover or click one';
+/* The phone strip has no hover, so its idle hint says tap. */
+export const fabricCompactReadout = 'systems in scope · tap one';
