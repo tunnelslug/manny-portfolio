@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../src/App.jsx'
 import BioPage from '../src/pages/BioPage.jsx'
@@ -506,5 +506,96 @@ describe('mobile dock', () => {
     await user.click(within(dock).getByRole('button', { name: /resume/i }))
     expect(dock).toHaveAttribute('aria-hidden', 'true')
     window.IntersectionObserver = RealIO
+  })
+})
+
+// WCAG 2.4.3: closing the dialog puts focus back where the visitor was,
+// not on <body>. Radix has no Trigger to return to here.
+describe('resume dialog focus return', () => {
+  let observers
+  let RealIO
+
+  beforeEach(() => {
+    localStorage.clear()
+    resetAudit()
+    observers = []
+    RealIO = window.IntersectionObserver
+    window.IntersectionObserver = class {
+      constructor(cb) { this.cb = cb; this.targets = []; observers.push(this) }
+      observe(el) { this.targets.push(el) }
+      unobserve() {}
+      disconnect() {}
+      takeRecords() { return [] }
+    }
+  })
+
+  afterEach(() => {
+    window.IntersectionObserver = RealIO
+  })
+
+  const ctaObserver = () =>
+    observers.find(o => o.targets.some(t => t.classList?.contains('hero-cta-row')))
+  const heroResume = () =>
+    within(document.querySelector('.hero-cta-row')).getByRole('link', { name: /^resume$/i })
+
+  it('returns focus to the lede resume button after Escape', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const opener = within(document.getElementById('plan')).getByRole('button', { name: /^resume$/i })
+    opener.focus()
+    await user.keyboard('{Enter}')
+    const dialog = await screen.findByRole('dialog')
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => expect(opener).toHaveFocus())
+  })
+
+  it('returns focus to the mobile dock resume button after Escape', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    act(() => ctaObserver().cb([{ isIntersecting: false, intersectionRatio: 0 }]))
+    const dock = screen.getByTestId('mobile-dock')
+    const opener = within(dock).getByRole('button', { name: /resume/i })
+    opener.focus()
+    await user.keyboard('{Enter}')
+    await screen.findByRole('dialog')
+    expect(dock).toHaveAttribute('aria-hidden', 'true')
+
+    await user.keyboard('{Escape}')
+    expect(dock).toHaveAttribute('aria-hidden', 'false')
+    await waitFor(() => expect(opener).toHaveFocus())
+  })
+
+  it('returns focus to the hero resume link after the close button', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const opener = heroResume()
+    opener.focus()
+    await user.keyboard('{Enter}')
+    const dialog = await screen.findByRole('dialog')
+
+    await user.click(within(dialog).getByRole('button', { name: /close resume/i }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => expect(opener).toHaveFocus())
+  })
+
+  it('falls back to the hero resume link when the dock stays hidden', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const io = ctaObserver()
+    act(() => io.cb([{ isIntersecting: false, intersectionRatio: 0 }]))
+    const dock = screen.getByTestId('mobile-dock')
+    within(dock).getByRole('button', { name: /resume/i }).focus()
+    await user.keyboard('{Enter}')
+    await screen.findByRole('dialog')
+    // The hero actions come back on screen while the dialog is up, so the
+    // dock is still hidden once it closes and cannot take focus.
+    act(() => io.cb([{ isIntersecting: true, intersectionRatio: 1 }]))
+
+    await user.keyboard('{Escape}')
+    expect(dock).toHaveAttribute('aria-hidden', 'true')
+    await waitFor(() => expect(heroResume()).toHaveFocus())
   })
 })

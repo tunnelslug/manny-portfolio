@@ -8,7 +8,9 @@ import FramerButton from './FramerButton';
 const inlinePdfSupported = () =>
   typeof navigator === 'undefined' || navigator.pdfViewerEnabled !== false;
 
-const ResumeDialog = ({ open, onOpenChange }) => {
+/* No Dialog.Trigger here: the dialog opens from several places, so the
+   caller decides where focus goes on close through `onCloseAutoFocus`. */
+const ResumeDialog = ({ open, onOpenChange, onCloseAutoFocus }) => {
   const canInline = inlinePdfSupported();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -18,7 +20,8 @@ const ResumeDialog = ({ open, onOpenChange }) => {
         
         {/* Centering wrapper */}
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 pointer-events-none">
-          <Dialog.Content 
+          <Dialog.Content
+            onCloseAutoFocus={onCloseAutoFocus}
             className="resume-panel bg-bg border border-border-strong w-full max-w-[960px] h-[92vh] flex flex-col overflow-hidden pointer-events-auto rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             <Dialog.Title className="sr-only">Manny Flores - Resume</Dialog.Title>
