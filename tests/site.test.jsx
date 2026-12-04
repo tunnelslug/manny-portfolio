@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../src/App.jsx'
 import BioPage from '../src/pages/BioPage.jsx'
@@ -129,6 +129,33 @@ describe('resume kept out of search', () => {
     const entry = config.headers.find((h) => h.source === '/resume.pdf')
     const tag = entry.headers.find((h) => h.key === 'X-Robots-Tag')
     expect(tag.value).toContain('noindex')
+  })
+})
+
+describe('static asset caching', () => {
+  const cacheFor = (source) => {
+    const config = JSON.parse(repoFile('vercel.json'))
+    const entry = config.headers.find((h) => h.source === source)
+    return entry?.headers.find((h) => h.key === 'Cache-Control')?.value
+  }
+
+  it('caches self-hosted fonts for a year', () => {
+    expect(cacheFor('/fonts/(.*)')).toBe('public, max-age=31536000, immutable')
+  })
+
+  // Portrait filenames carry no content hash, so they must stay revalidatable.
+  it('caches portraits briefly and never as immutable', () => {
+    const value = cacheFor('/(.*).webp')
+    expect(value).toMatch(/max-age=86400/)
+    expect(value).toMatch(/stale-while-revalidate=/)
+    expect(value).not.toMatch(/immutable/)
+  })
+
+  // The prerendered dist/bio/index.html wins over this, but the rewrite keeps
+  // /bio alive if the prerender step ever stops writing that file.
+  it('keeps the /bio rewrite as a fallback', () => {
+    const config = JSON.parse(repoFile('vercel.json'))
+    expect(config.rewrites).toContainEqual({ source: '/bio', destination: '/index.html' })
   })
 })
 
@@ -305,7 +332,10 @@ describe('session audit log', () => {
     const user = userEvent.setup()
     render(<App />)
     await user.click(screen.getAllByRole('button', { name: /^resume$/i })[0])
+    // The dialog loads lazily: Escape before it mounts would close nothing.
+    await screen.findByRole('dialog')
     await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /access logged/i }))
 
     const list = screen.getByRole('list', { name: /session events/i })
@@ -479,5 +509,96 @@ describe('mobile dock', () => {
     await user.click(within(dock).getByRole('button', { name: /resume/i }))
     expect(dock).toHaveAttribute('aria-hidden', 'true')
     window.IntersectionObserver = RealIO
+  })
+})
+
+// WCAG 2.4.3: closing the dialog puts focus back where the visitor was,
+// not on <body>. Radix has no Trigger to return to here.
+describe('resume dialog focus return', () => {
+  let observers
+  let RealIO
+
+  beforeEach(() => {
+    localStorage.clear()
+    resetAudit()
+    observers = []
+    RealIO = window.IntersectionObserver
+    window.IntersectionObserver = class {
+      constructor(cb) { this.cb = cb; this.targets = []; observers.push(this) }
+      observe(el) { this.targets.push(el) }
+      unobserve() {}
+      disconnect() {}
+      takeRecords() { return [] }
+    }
+  })
+
+  afterEach(() => {
+    window.IntersectionObserver = RealIO
+  })
+
+  const ctaObserver = () =>
+    observers.find(o => o.targets.some(t => t.classList?.contains('hero-cta-row')))
+  const heroResume = () =>
+    within(document.querySelector('.hero-cta-row')).getByRole('link', { name: /^resume$/i })
+
+  it('returns focus to the lede resume button after Escape', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const opener = within(document.getElementById('plan')).getByRole('button', { name: /^resume$/i })
+    opener.focus()
+    await user.keyboard('{Enter}')
+    const dialog = await screen.findByRole('dialog')
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => expect(opener).toHaveFocus())
+  })
+
+  it('returns focus to the mobile dock resume button after Escape', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    act(() => ctaObserver().cb([{ isIntersecting: false, intersectionRatio: 0 }]))
+    const dock = screen.getByTestId('mobile-dock')
+    const opener = within(dock).getByRole('button', { name: /resume/i })
+    opener.focus()
+    await user.keyboard('{Enter}')
+    await screen.findByRole('dialog')
+    expect(dock).toHaveAttribute('aria-hidden', 'true')
+
+    await user.keyboard('{Escape}')
+    expect(dock).toHaveAttribute('aria-hidden', 'false')
+    await waitFor(() => expect(opener).toHaveFocus())
+  })
+
+  it('returns focus to the hero resume link after the close button', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const opener = heroResume()
+    opener.focus()
+    await user.keyboard('{Enter}')
+    const dialog = await screen.findByRole('dialog')
+
+    await user.click(within(dialog).getByRole('button', { name: /close resume/i }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => expect(opener).toHaveFocus())
+  })
+
+  it('falls back to the hero resume link when the dock stays hidden', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const io = ctaObserver()
+    act(() => io.cb([{ isIntersecting: false, intersectionRatio: 0 }]))
+    const dock = screen.getByTestId('mobile-dock')
+    within(dock).getByRole('button', { name: /resume/i }).focus()
+    await user.keyboard('{Enter}')
+    await screen.findByRole('dialog')
+    // The hero actions come back on screen while the dialog is up, so the
+    // dock is still hidden once it closes and cannot take focus.
+    act(() => io.cb([{ isIntersecting: true, intersectionRatio: 1 }]))
+
+    await user.keyboard('{Escape}')
+    expect(dock).toHaveAttribute('aria-hidden', 'true')
+    await waitFor(() => expect(heroResume()).toHaveFocus())
   })
 })
