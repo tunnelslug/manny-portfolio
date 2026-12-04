@@ -15,7 +15,7 @@ export const contactMailto = `mailto:${contactEmail}`;
 export const sectionCopy = {
   capabilities: {
     headline: 'What I can own.',
-    lede: 'Okta, Google Cloud, and Google Workspace at a public fintech: every login, permission, and offboarding runs through these. Operating means in production and audited; expanding and hardening are being built or tightened right now.',
+    lede: 'I own Okta, Google Workspace, and Google Cloud at a public fintech. Every login, permission, and offboarding runs through them, out to the SaaS apps behind Okta: Slack, Atlassian, and the rest. Operating means in production and audited; expanding and hardening are being built or tightened right now.',
   },
   plan: {
     headline: 'The access plan.',

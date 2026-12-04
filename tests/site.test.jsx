@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event'
 import App from '../src/App.jsx'
 import BioPage from '../src/pages/BioPage.jsx'
 import { resetAudit } from '../src/lib/audit.js'
-import { capabilities, projects, planLines, fabricNodes, planAriaLabel, contactEmail, contactMailto } from '../src/content/portfolio.js'
+import { capabilities, projects, planLines, fabricNodes, planAriaLabel, contactEmail, contactMailto, sectionCopy } from '../src/content/portfolio.js'
 
 vi.mock('@vercel/analytics/react', () => ({ Analytics: () => null }))
 vi.mock('@vercel/speed-insights/react', () => ({ SpeedInsights: () => null }))
@@ -39,6 +39,12 @@ describe('workforce identity positioning', () => {
       expect(text).toContain('SCIM')
     }
     expect(metaContent(html, 'property', 'og:image:alt')).not.toContain('AI')
+  })
+
+  it('capabilities intro claims the infra core and reaches SaaS through Okta', () => {
+    const { lede } = sectionCopy.capabilities
+    expect(lede).toMatch(/^I own Okta, Google Workspace, and Google Cloud/)
+    expect(lede).toMatch(/SaaS apps behind Okta: Slack, Atlassian/)
   })
 })
 
