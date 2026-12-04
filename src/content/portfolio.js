@@ -33,14 +33,20 @@ export const capabilities = [
   {
     state: 'operating',
     title: 'Identity platform (Okta)',
-    desc: "Authentication in Okta: SAML, OAuth 2.0, OIDC, and SCIM to everything downstream. The whole lifecycle from Workday: birthright access, joiners, movers, leavers, rehires, service accounts, and the edge cases SCIM can't reach, closed with Okta Workflows and Python.",
-    tools: ['Okta OIE', 'SAML 2.0', 'OIDC', 'OAuth 2.0', 'SCIM', 'Okta Workflows', 'Workday', 'Python'],
+    desc: "Tenant owner: the roadmap and build-vs-buy calls, admin roles and change control, the vendor, licenses, and cost. SAML, OAuth 2.0, OIDC, and SCIM to everything downstream, AWS and GitHub included, on a standard pattern app owners can follow without waiting on us. The whole lifecycle from Workday: birthright access, joiners, movers, leavers, rehires, service accounts, and the edge cases SCIM can't reach, closed with Okta Workflows and Python.",
+    tools: ['Okta OIE', 'SAML 2.0', 'OIDC', 'OAuth 2.0', 'SCIM', 'Okta Workflows', 'Workday', 'AWS', 'GitHub', 'Python'],
   },
   {
     state: 'operating',
     title: 'Identity governance & audit',
-    desc: 'Led the Okta Identity Governance rollout: access certification campaigns and policy-driven lifecycle controls. Audit responses across SOX controls, access reviews, and service accounts, working directly with external auditors. Identity changes ship through technical reviews I author.',
-    tools: ['OIG', 'Access certifications', 'RBAC', 'SOX controls'],
+    desc: 'Led the Okta Identity Governance rollout: access requests with approvals, certification campaigns, and policy-driven lifecycle controls. Audit responses across SOX controls, access reviews, and service accounts, working directly with external auditors. Identity changes ship through technical reviews I author.',
+    tools: ['OIG', 'Access requests', 'Access certifications', 'RBAC', 'SOX controls'],
+  },
+  {
+    state: 'operating',
+    title: 'Access security & response',
+    desc: "Phishing-resistant MFA and device trust at sign-in, with MDM as the device signal. OAuth grants and API tokens get an owner and a review like any other identity. Okta's System Log streams to Security for detection, and when identity breaks I'm the escalation point: on call, first responder, and the post-incident review.",
+    tools: ['Phishing-resistant MFA', 'Device trust', 'MDM', 'OAuth grants', 'System Log', 'SIEM', 'On-call'],
   },
   {
     state: 'operating',

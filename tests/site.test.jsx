@@ -46,6 +46,23 @@ describe('workforce identity positioning', () => {
     expect(lede).toMatch(/^I own Okta, Google Workspace, and Google Cloud/)
     expect(lede).toMatch(/SaaS apps behind Okta: Slack, Atlassian/)
   })
+
+  it('capabilities carry the owner-confirmed platform, hardening, and response work', () => {
+    const byTitle = Object.fromEntries(capabilities.map((c) => [c.title, c]))
+    const okta = byTitle['Identity platform (Okta)']
+    expect(okta.desc).toMatch(/^Tenant owner: the roadmap and build-vs-buy calls/)
+    expect(okta.tools).toEqual(expect.arrayContaining(['AWS', 'GitHub']))
+    expect(byTitle['Identity governance & audit'].desc).toMatch(/access requests with approvals/)
+
+    const sec = byTitle['Access security & response']
+    expect(sec.state).toBe('operating')
+    expect(sec.desc).toMatch(/Phishing-resistant MFA and device trust/)
+    expect(sec.desc).toMatch(/escalation point: on call/)
+    expect(capabilities.indexOf(sec)).toBe(2)
+
+    const copy = capabilities.map((c) => `${c.title} ${c.desc} ${c.tools.join(' ')}`).join(' ')
+    expect(copy).not.toMatch(/Webflow|Vercel|[\u2013\u2014]/)
+  })
 })
 
 describe('resume kept out of search', () => {
