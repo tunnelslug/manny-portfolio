@@ -34,7 +34,7 @@ Explicitly NOT:
 - **SaaS landing clichés.** "Trusted by" logo walls, three-column feature grid, dashboard-screenshot-with-floating-shadow hero, gradient orb backgrounds.
 - **Latin kitsch.** Sombreros, mariachi, Día-de-los-Muertos sugar skulls, agave silhouettes, "fiesta" papel-picado used decoratively without meaning.
 - **Dribbble template.** Generic "modern portfolio" aesthetic that could belong to anyone.
-- **Internal jargon and company-specific acronyms.** Recruiters and peers from other companies shouldn't have to decode internal team names (CorpEng, CAPPS) or process acronyms (EDDs, PRDs, TRA). Spell them out, or pick a public-facing equivalent.
+- **Internal jargon and company-specific acronyms.** Recruiters and peers from other companies shouldn't have to decode internal team names or process acronyms. Spell them out, or pick a public-facing equivalent.
 
 ## Design Principles
 
