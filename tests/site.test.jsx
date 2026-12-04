@@ -50,7 +50,7 @@ describe('workforce identity positioning', () => {
   it('capabilities carry the owner-confirmed platform, hardening, and response work', () => {
     const byTitle = Object.fromEntries(capabilities.map((c) => [c.title, c]))
     const okta = byTitle['Identity platform (Okta)']
-    expect(okta.desc).toMatch(/^Tenant owner: the roadmap and build-vs-buy calls/)
+    expect(okta.desc).toMatch(/^Lead owner of the tenant, setting direction with Security: the roadmap/)
     expect(okta.tools).toEqual(expect.arrayContaining(['AWS', 'GitHub']))
     expect(byTitle['Identity governance & audit'].desc).toMatch(/access requests with approvals/)
 
@@ -172,6 +172,11 @@ describe('plan diff integrity', () => {
     const count = (t) => planLines.filter(l => l.type === t).length
     const out = planLines.find(l => l.type === 'out')
     expect(out.text).toBe(`Plan: ${count('add')} to add, ${count('chg')} to change, ${count('del')} to destroy.`)
+  })
+
+  it('role change uses the resume titles word for word', () => {
+    const role = planLines.find((l) => l.text.startsWith('~ role'))
+    expect(role.text).toContain('"Senior Systems & Network Administrator" -> "Senior Systems Engineer, Corporate Systems Lead"')
   })
 
   it('keeps the acquisition count and leaves the company names to the resume', () => {

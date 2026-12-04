@@ -33,7 +33,7 @@ export const capabilities = [
   {
     state: 'operating',
     title: 'Identity platform (Okta)',
-    desc: "Tenant owner: the roadmap and build-vs-buy calls, admin roles and change control, the vendor, licenses, and cost. SAML, OAuth 2.0, OIDC, and SCIM to everything downstream, AWS and GitHub included, on a standard pattern app owners can follow without waiting on us. The whole lifecycle from Workday: birthright access, joiners, movers, leavers, rehires, service accounts, and the edge cases SCIM can't reach, closed with Okta Workflows and Python.",
+    desc: "Lead owner of the tenant, setting direction with Security: the roadmap and build-vs-buy calls, admin roles and change control, the vendor, licenses, and cost. SAML, OAuth 2.0, OIDC, and SCIM to everything downstream, AWS and GitHub included, on a standard pattern app owners can follow without waiting on us. The whole lifecycle from Workday: birthright access, joiners, movers, leavers, rehires, service accounts, and the edge cases SCIM can't reach, closed with Okta Workflows and Python.",
     tools: ['Okta OIE', 'SAML 2.0', 'OIDC', 'OAuth 2.0', 'SCIM', 'Okta Workflows', 'Workday', 'AWS', 'GitHub', 'Python'],
   },
   {
@@ -84,7 +84,7 @@ export const planLines = [
   },
   {
     type: 'chg',
-    text: '~ role                = "Systems Administrator" -> "Senior Systems Engineer, team lead"',
+    text: '~ role                = "Senior Systems & Network Administrator" -> "Senior Systems Engineer, Corporate Systems Lead"',
   },
   {
     type: 'add',
@@ -129,7 +129,7 @@ export const planLines = [
 ];
 
 export const planAriaLabel =
-  'Career summary formatted as a Terraform plan: role changed from Systems Administrator to Senior Systems Engineer and team lead; added Okta Identity Governance rollout, six acquisitions merged into one Okta tenant, identity for four AI platforms, and Okta configuration managed as Terraform code; access requests changed from manual tickets to automated fulfillment; acquisition intake changed from per-deal to a company standard covering apps and identity providers, merging duplicates of systems already run; unreviewed standing access removed; standalone acquired identity providers, Entra ID the largest, unified into Okta and retired.';
+  'Career summary formatted as a Terraform plan: role changed from Senior Systems and Network Administrator to Senior Systems Engineer and Corporate Systems Lead; added Okta Identity Governance rollout, six acquisitions merged into one Okta tenant, identity for four AI platforms, and Okta configuration managed as Terraform code; access requests changed from manual tickets to automated fulfillment; acquisition intake changed from per-deal to a company standard covering apps and identity providers, merging duplicates of systems already run; unreviewed standing access removed; standalone acquired identity providers, Entra ID the largest, unified into Okta and retired.';
 
 /* What is moving now. Each entry carries a `proof`: an artifact with a
    link, or the shape of the thing in mono lines. No proof, no entry. */
