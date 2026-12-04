@@ -23,7 +23,9 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // Core no-unused-vars does not see JSX member use (<m.div>), so the
+      // Framer Motion `m` namespace is allowed alongside components.
+      'no-unused-vars': ['error', { varsIgnorePattern: '^(?:[A-Z_]|m$)' }],
     },
   },
 ])

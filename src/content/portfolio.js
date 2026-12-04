@@ -15,7 +15,7 @@ export const contactMailto = `mailto:${contactEmail}`;
 export const sectionCopy = {
   capabilities: {
     headline: 'What I can own.',
-    lede: 'Okta, Google Cloud, and Google Workspace at a public fintech: every login, permission, and offboarding runs through these. Operating means in production and audited; expanding and hardening are being built or tightened right now.',
+    lede: 'I own Okta, Google Workspace, and Google Cloud at a public fintech. Every login, permission, and offboarding runs through them, out to the SaaS apps behind Okta: Slack, Atlassian, and the rest. Operating means in production and audited; expanding and hardening are being built or tightened right now.',
   },
   plan: {
     headline: 'The access plan.',
@@ -27,20 +27,35 @@ export const sectionCopy = {
   },
 };
 
+/* The public artifact behind "Okta as Terraform". Linked from the Okta
+   capability row and the Building now case study, so it is one object. */
+export const oktaTerraformRepo = {
+  href: 'https://github.com/tunnelslug/okta-terraform-foundation',
+  label: 'okta-terraform-foundation',
+};
+
 /* What he can own. `tools` are the chips that used to live in a separate
-   Stack section; they belong next to the capability they serve. */
+   Stack section; they belong next to the capability they serve. `repo` is
+   an optional public artifact shown under the chips. */
 export const capabilities = [
   {
     state: 'operating',
     title: 'Identity platform (Okta)',
-    desc: "Authentication in Okta: SAML, OAuth 2.0, OIDC, and SCIM to everything downstream. The whole lifecycle from Workday: birthright access, joiners, movers, leavers, rehires, service accounts, and the edge cases SCIM can't reach, closed with Okta Workflows and Python.",
-    tools: ['Okta OIE', 'SAML 2.0', 'OIDC', 'OAuth 2.0', 'SCIM', 'Okta Workflows', 'Workday', 'Python'],
+    desc: "Lead owner of the tenant, setting direction with Security: the roadmap and build-vs-buy calls, admin roles and change control, the vendor, licenses, and cost. SAML, OAuth 2.0, OIDC, and SCIM to everything downstream, AWS and GitHub included, on a standard pattern app owners can follow without waiting on us. The whole lifecycle from Workday: birthright access, joiners, movers, leavers, rehires, service accounts, and the edge cases SCIM can't reach, closed with Okta Workflows and Python.",
+    tools: ['Okta OIE', 'SAML 2.0', 'OIDC', 'OAuth 2.0', 'SCIM', 'Okta Workflows', 'Workday', 'AWS', 'GitHub', 'Python'],
+    repo: oktaTerraformRepo,
   },
   {
     state: 'operating',
     title: 'Identity governance & audit',
-    desc: 'Led the Okta Identity Governance rollout: access certification campaigns and policy-driven lifecycle controls. Audit responses across SOX controls, access reviews, and service accounts, working directly with external auditors. Identity changes ship through technical reviews I author.',
-    tools: ['OIG', 'Access certifications', 'RBAC', 'SOX controls'],
+    desc: 'Led the Okta Identity Governance rollout: access requests with approvals, certification campaigns, and policy-driven lifecycle controls. Audit responses across SOX controls, access reviews, and service accounts, working directly with external auditors. Identity changes ship through technical reviews I author.',
+    tools: ['OIG', 'Access requests', 'Access certifications', 'RBAC', 'SOX controls'],
+  },
+  {
+    state: 'operating',
+    title: 'Access security & response',
+    desc: "Phishing-resistant MFA and device trust at sign-in, with MDM as the device signal. OAuth grants and API tokens get an owner and a review like any other identity. Okta's System Log streams to Security for detection, and when identity breaks I'm the escalation point: on call, first responder, and the post-incident review.",
+    tools: ['Phishing-resistant MFA', 'Device trust', 'MDM', 'OAuth grants', 'System Log', 'SIEM', 'On-call'],
   },
   {
     state: 'operating',
@@ -78,7 +93,7 @@ export const planLines = [
   },
   {
     type: 'chg',
-    text: '~ role                = "Systems Administrator" -> "Senior Systems Engineer, team lead"',
+    text: '~ role                = "Senior Systems & Network Administrator" -> "Senior Systems Engineer, Corporate Systems Lead"',
   },
   {
     type: 'add',
@@ -86,7 +101,7 @@ export const planLines = [
   },
   {
     type: 'add',
-    text: '+ okta_tenant.acquisitions[6]      # Say, X1, Bitstamp, TradePMR, Chartr, WonderFi',
+    text: '+ okta_tenant.acquisitions[6]      # named on the resume',
   },
   {
     type: 'add',
@@ -123,7 +138,7 @@ export const planLines = [
 ];
 
 export const planAriaLabel =
-  'Career summary formatted as a Terraform plan: role changed from Systems Administrator to Senior Systems Engineer and team lead; added Okta Identity Governance rollout, six acquisitions merged into one Okta tenant, identity for four AI platforms, and Okta configuration managed as Terraform code; access requests changed from manual tickets to automated fulfillment; acquisition intake changed from per-deal to a company standard covering apps and identity providers, merging duplicates of systems already run; unreviewed standing access removed; standalone acquired identity providers, Entra ID the largest, unified into Okta and retired.';
+  'Career summary formatted as a Terraform plan: role changed from Senior Systems and Network Administrator to Senior Systems Engineer and Corporate Systems Lead; added Okta Identity Governance rollout, six acquisitions merged into one Okta tenant, identity for four AI platforms, and Okta configuration managed as Terraform code; access requests changed from manual tickets to automated fulfillment; acquisition intake changed from per-deal to a company standard covering apps and identity providers, merging duplicates of systems already run; unreviewed standing access removed; standalone acquired identity providers, Entra ID the largest, unified into Okta and retired.';
 
 /* What is moving now. Each entry carries a `proof`: an artifact with a
    link, or the shape of the thing in mono lines. No proof, no entry. */
@@ -135,7 +150,7 @@ export const projects = [
     tags: ['Okta', 'Terraform', 'CI'],
     proof: {
       kind: 'artifact',
-      link: { href: 'https://github.com/tunnelslug/okta-terraform-foundation', label: 'okta-terraform-foundation' },
+      link: oktaTerraformRepo,
       lines: [
         ['live/<env>/', 'one stack per concern, each with its own state'],
         ['identity', 'groups · group rules · authenticators · zones'],
@@ -243,3 +258,5 @@ export const fabricNodes = [
 
 /* Under the graph when nothing is selected. */
 export const fabricDefaultReadout = 'systems in scope · hover or click one';
+/* The phone strip has no hover, so its idle hint says tap. */
+export const fabricCompactReadout = 'systems in scope · tap one';

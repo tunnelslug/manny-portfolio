@@ -1,10 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../src/App.jsx'
-
-vi.mock('@vercel/analytics/react', () => ({ Analytics: () => null }))
-vi.mock('@vercel/speed-insights/react', () => ({ SpeedInsights: () => null }))
 
 describe('App', () => {
   beforeEach(() => {
@@ -79,9 +76,22 @@ describe('App', () => {
     expect(mail).toHaveAttribute('href', 'mailto:mannyflores1193@gmail.com')
   })
 
-  it('hero names AI platforms, not AI tools held to a bar', () => {
+  it('Resume is the primary hero action and Get in Touch is a ghost', () => {
+    const { container } = render(<App />)
+    const row = container.querySelector('.hero-cta-row')
+    const [first, ...rest] = row.querySelectorAll('a, button')
+    expect(first).toHaveTextContent(/^Resume$/)
+    expect(first).toHaveClass('btn')
+    expect(first).toHaveAttribute('href', '/resume.pdf')
+    const mail = rest.find((el) => el.getAttribute('href') === 'mailto:mannyflores1193@gmail.com')
+    expect(mail).toHaveClass('btn-ghost')
+    expect(mail).toHaveTextContent(/Get in Touch/)
+  })
+
+  it('hero leads with workforce identity, not AI tools held to a bar', () => {
     render(<App />)
-    expect(screen.getByText(/AI platforms: accounts, scopes, and an offboard like everyone else/i)).toBeInTheDocument()
+    expect(screen.getByText(/Workforce identity is what I do: exactly the access the work needs/i)).toBeInTheDocument()
+    expect(screen.getByText(/I build it as code in Terraform, so it isn't tied to one vendor/)).toBeInTheDocument()
     expect(screen.queryByText(/hold AI tools to the same bar/i)).not.toBeInTheDocument()
     expect(screen.getByText(/Senior Systems Engineer · Corporate Systems Lead, Robinhood/)).toBeInTheDocument()
   })

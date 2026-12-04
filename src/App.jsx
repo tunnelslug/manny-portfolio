@@ -1,5 +1,3 @@
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 import React, { useState, useEffect, useRef } from 'react';
 import { LazyMotion, domAnimation, m, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
@@ -8,6 +6,7 @@ import CaseStudy from './components/CaseStudy';
 import ThemeToggle from './components/ThemeToggle';
 import FramerButton from './components/FramerButton';
 import IdentityGraph from './components/IdentityGraph';
+import SystemsStrip from './components/SystemsStrip';
 import AuditLog from './components/AuditLog';
 import MobileDock from './components/MobileDock';
 import { audit } from './lib/audit';
@@ -195,8 +194,10 @@ const App = () => {
     if (!valid) return;
     const el = document.getElementById(hash);
     if (el) {
-      setActiveSection(hash);
-      requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+      requestAnimationFrame(() => {
+        setActiveSection(hash);
+        el.scrollIntoView({ block: 'start' });
+      });
     }
   }, []);
 
@@ -284,9 +285,10 @@ const App = () => {
         onClick={() => setIsMenuOpen(false)}
         aria-hidden="true"
       />
-      <div
+      <nav
         id="mobile-nav"
         className={`nav-mobile ${isMenuOpen ? 'open' : ''}`}
+        aria-label="Menu"
         aria-hidden={!isMenuOpen}
         inert={!isMenuOpen}
       >
@@ -306,7 +308,7 @@ const App = () => {
           <span className="nav-mobile-session"><span className="masthead-dot" aria-hidden="true">●</span> read-only · this tab</span>
           <AuditLog />
         </div>
-      </div>
+      </nav>
 
       <main id="main">
         {/* Hero / About. No entrance animation: the prerendered hero is
@@ -350,18 +352,22 @@ const App = () => {
               </div>
 
               <m.p className="hero-lede" variants={fade}>
-                Identity is what I do: who gets in, what they can touch, and how
-                access ends when they leave. Ten years of building that across fintech
-                and healthcare: sign-in and provisioning, governance and audit, acquired
-                companies folded into one standard, and AI platforms: accounts,
-                scopes, and an offboard like everyone else. The question never changes:{' '}
+                Workforce identity is what I do: exactly the access the work needs,
+                and nothing that outlives it. I build it as code in Terraform, so it
+                isn't tied to one vendor. Ten years in fintech and healthcare on Okta,
+                Entra ID, and Google: SSO and SCIM, joiner-mover-leaver automation,
+                governance and audit, and six acquired companies folded onto one
+                standard. The question never changes:{' '}
                 <span className="accent">who, or what, is asking, what may it do, and can I prove it later</span>.
               </m.p>
             </m.div>
 
             <m.div ref={ctaRef} className="hero-cta-row" variants={fade}>
-              <FramerButton href={contactMailto} onClick={followed('mailto')}>
-                Get in Touch <IconArrow />
+              <FramerButton
+                href="/resume.pdf"
+                onClick={(e) => { e.preventDefault(); openResume(); }}
+              >
+                Resume <IconArrow />
               </FramerButton>
               <FramerButton
                 href="https://linkedin.com/in/mannyflores11"
@@ -390,30 +396,30 @@ const App = () => {
               >
                 X
               </FramerButton>
-              <FramerButton
-                variant="ghost"
-                href="/resume.pdf"
-                onClick={(e) => { e.preventDefault(); openResume(); }}
-              >
-                Resume
+              {/* Phones fit four ghosts in one row, so the label shortens there. */}
+              <FramerButton href={contactMailto} variant="ghost" onClick={followed('mailto')}>
+                <span className="cta-label-long">Get in Touch</span>
+                <span className="cta-label-short">Email</span>
               </FramerButton>
             </m.div>
 
-            {phone && (
-              /* The buttons are the last thing in a phone's first screen and
-                 read like the end of the page. This says what follows. */
-              <m.nav className="hero-next" aria-label="Sections below" variants={fade}>
-                <span className="hero-next-arrow" aria-hidden="true">↓</span>
-                {NAV_SECTIONS.filter((s) => s.id !== 'about').map((s, i) => (
-                  <React.Fragment key={s.id}>
-                    {i > 0 && <span className="hero-next-sep" aria-hidden="true">·</span>}
-                    <button type="button" className="hero-next-item" onClick={() => scrollToSection(s.id)}>
-                      {s.label}
-                    </button>
-                  </React.Fragment>
-                ))}
-              </m.nav>
-            )}
+            {/* Under the actions on a phone, this says what follows. Always in
+                the markup (CSS shows it under 769px) so the systems strip
+                below it is already in place before hydration. */}
+            <m.nav className="hero-next" aria-label="Sections below" variants={fade}>
+              <span className="hero-next-arrow" aria-hidden="true">↓</span>
+              {NAV_SECTIONS.filter((s) => s.id !== 'about').map((s, i) => (
+                <React.Fragment key={s.id}>
+                  {i > 0 && <span className="hero-next-sep" aria-hidden="true">·</span>}
+                  <button type="button" className="hero-next-item" onClick={() => scrollToSection(s.id)}>
+                    {s.label}
+                  </button>
+                </React.Fragment>
+              ))}
+            </m.nav>
+
+            {/* The access fabric for phones: same systems, no SVG, no motion. */}
+            <SystemsStrip />
 
             {!phone && (
               <m.figure className="hero-fabric" variants={fade}>
@@ -444,6 +450,20 @@ const App = () => {
                       <li key={tool} className="chip">{tool}</li>
                     ))}
                   </ul>
+                  {item.repo && (
+                    <div className="cap-repo">
+                      <span className="cap-repo-key">okta as terraform · public</span>
+                      <a
+                        href={item.repo.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={followed(item.repo.label)}
+                      >
+                        {item.repo.label}
+                        <span aria-hidden="true"> ↗</span>
+                      </a>
+                    </div>
+                  )}
                 </div>
                 <span className={`pill pill--${item.state}`}>{item.state}</span>
               </m.div>
@@ -533,8 +553,6 @@ const App = () => {
         onFollow={followed}
       />
 
-      <Analytics />
-      <SpeedInsights />
       <ResumeDialog open={resumeOpen} onOpenChange={setResumeOpen} />
     </LazyMotion>
   );

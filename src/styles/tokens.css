@@ -23,7 +23,7 @@
   --color-text-subtle: oklch(52.5% 0.010 55);
   --color-text-on-emphasis: oklch(97.8% 0.005 75);
 
-  --color-accent: oklch(56% 0.145 42);         /* Tezontle clay · the one accent */
+  --color-accent: oklch(54% 0.145 42);         /* Tezontle clay · the one accent; 54% keeps small accent text at 4.5:1 on bg-2 panels */
   --color-accent-strong: oklch(47.5% 0.130 42);
   --color-accent-bg: oklch(56% 0.145 42 / 8%);
   --color-accent-bg-hover: oklch(56% 0.145 42 / 12%);
@@ -31,7 +31,7 @@
   --color-accent-border-strong: oklch(56% 0.145 42 / 55%);
   --color-accent-ring: oklch(56% 0.145 42 / 30%);
 
-  --color-tezontle: oklch(56% 0.145 42);       /* lineage alias */
+  --color-tezontle: oklch(54% 0.145 42);       /* lineage alias */
 
   /* Semantic data colors · diff grammar + status pills only.
      grant = added access, revoke = removed, pending = in change. */

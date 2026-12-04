@@ -737,6 +737,15 @@ button:focus-visible {
   gap: var(--space-3);
   flex-wrap: wrap;
 }
+/* The email ghost says "Get in Touch"; phones swap in "Email" (see 768px). */
+.cta-label-short { display: none; }
+
+/* Phone-only hero parts. Both ship in the prerendered HTML so the phone
+   hero is laid out before hydration; the 768px block shows them. */
+.hero-next,
+.hero-systems {
+  display: none;
+}
 
 /* ── Identity graph · the access fabric ───────────
    Portrait = the person at the center. Hairline edges, mono labels,
@@ -1046,6 +1055,42 @@ button:focus-visible {
   padding: 0;
 }
 
+/* A public artifact under a capability's chips: one quiet mono line, the
+   same treatment as the case-study proof link. */
+.cap-repo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  margin-top: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+}
+
+.cap-repo-key {
+  color: var(--color-text-subtle);
+}
+
+.cap-repo a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border-strong);
+  overflow-wrap: anywhere;
+}
+
+.cap-repo a:hover {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.cap-repo a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 /* ── Plan block · career as a plan diff ──────────── */
 .plan-block {
   background: var(--color-bg-2);
@@ -1092,8 +1137,10 @@ button:focus-visible {
   outline-offset: -2px;
 }
 
+/* Comments keep their line's color at full strength: dimming them pushed
+   grant and revoke text under 4.5:1 on the tinted line backgrounds. */
 .plan-comment {
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .plan-line--add {
@@ -1204,9 +1251,9 @@ button:focus-visible {
   color: var(--color-text);
   padding: var(--space-1) 0;
   border-bottom: 1px solid var(--color-border-strong);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Wraps instead of truncating, so the repo name survives user text
+     spacing (WCAG 1.4.12) on a narrow phone. */
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -1353,16 +1400,18 @@ a.btn-ghost:hover {
     box-shadow: none;
   }
   .hero {
-    padding: var(--space-7) var(--space-5) var(--space-8);
+    padding: var(--space-5) var(--space-5) var(--space-8);
   }
-  /* Phones: no access fabric. A small portrait beside the name, the lede,
-     then the actions, all inside the first screen. */
+  /* Phones: the access fabric becomes a strip of systems. A small portrait
+     beside the name, the lede, the actions, the section index, then the
+     systems, which start inside the first screen. */
   .hero-grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "text"
       "cta"
-      "next";
+      "next"
+      "systems";
     gap: var(--space-6);
     text-align: left;
   }
@@ -1374,7 +1423,7 @@ a.btn-ghost:hover {
     grid-template-columns: 76px minmax(0, 1fr);
     gap: var(--space-4);
     align-items: center;
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-4);
   }
   .hero-portrait {
     display: block;
@@ -1421,6 +1470,8 @@ a.btn-ghost:hover {
   .hero-cta-row .btn {
     grid-column: 1 / -1;
   }
+  .cta-label-long { display: none; }
+  .cta-label-short { display: inline; }
   /* Section index under the actions: the scroll cue, made useful. */
   .hero-next {
     grid-area: next;
@@ -1456,6 +1507,70 @@ a.btn-ghost:hover {
     color: var(--color-text);
     border-bottom-color: var(--color-accent);
     outline: none;
+  }
+  /* The access fabric for phones: the same seven systems as buttons, and
+     the same briefs in a readout under them. No motion of any kind. */
+  .hero-systems {
+    grid-area: systems;
+    display: block;
+    margin-top: calc(-1 * var(--space-2));
+  }
+  /* Two rows of labels at 360px: tight side padding, no tracking. */
+  .hero-systems-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hero-system {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 8px;
+    background: transparent;
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+    text-transform: lowercase;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hero-system[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+  .hero-system:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  /* Every readout shares one cell, so the block holds the tallest brief
+     and pinning a system never moves the page under it. */
+  .hero-systems-readouts {
+    display: grid;
+    margin-top: var(--space-2);
+  }
+  .hero-systems-readout {
+    grid-area: 1 / 1;
+    margin: 0;
+    visibility: hidden;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .hero-systems-readout.is-shown {
+    visibility: visible;
+  }
+  .hero-systems-readout.is-detail {
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    letter-spacing: 0;
+    text-transform: none;
   }
   .section {
     padding: var(--space-8) var(--space-5);
@@ -1522,6 +1637,13 @@ a.btn-ghost:hover {
   50%      { transform: translateY(3px); }
 }
 
+@media (max-width: 768px) and (hover: hover) {
+  .hero-system:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+}
+
 @media (max-width: 430px) {
   .hero-next-sep {
     display: none;
@@ -1566,12 +1688,15 @@ a.btn-ghost:hover {
 
 .dock-primary {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 48px;
+  border: 0;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-3);
   background: var(--color-text);
   color: var(--color-bg);
   font-family: var(--font-sans);
@@ -1615,6 +1740,11 @@ a.btn-ghost:hover {
 .dock-item:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* Five actions in 360px: the label carries the primary, the arrow goes. */
+@media (max-width: 380px) {
+  .dock-primary svg { display: none; }
 }
 
 @media (min-width: 769px) {
