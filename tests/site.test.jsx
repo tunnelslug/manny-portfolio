@@ -173,6 +173,11 @@ describe('plan diff integrity', () => {
     const out = planLines.find(l => l.type === 'out')
     expect(out.text).toBe(`Plan: ${count('add')} to add, ${count('chg')} to change, ${count('del')} to destroy.`)
   })
+
+  it('keeps the acquisition count and leaves the company names to the resume', () => {
+    const line = planLines.find((l) => l.text.startsWith('+ okta_tenant.acquisitions[6]'))
+    expect(line.text).toMatch(/# named on the resume$/)
+  })
 })
 
 describe('session audit log', () => {

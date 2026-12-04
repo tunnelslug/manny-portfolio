@@ -92,7 +92,7 @@ export const planLines = [
   },
   {
     type: 'add',
-    text: '+ okta_tenant.acquisitions[6]      # Say, X1, Bitstamp, TradePMR, Chartr, WonderFi',
+    text: '+ okta_tenant.acquisitions[6]      # named on the resume',
   },
   {
     type: 'add',
