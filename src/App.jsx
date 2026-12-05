@@ -8,6 +8,7 @@ import IdentityGraph from './components/IdentityGraph';
 import SystemsStrip from './components/SystemsStrip';
 import AuditLog from './components/AuditLog';
 import MobileDock from './components/MobileDock';
+import CopyEmailButton from './components/CopyEmailButton';
 import { audit } from './lib/audit';
 import { useMediaQuery } from './lib/useMediaQuery';
 import {
@@ -16,6 +17,7 @@ import {
   planLines,
   planAriaLabel,
   projects,
+  contactEmail,
   contactMailto,
 } from './content/portfolio';
 
@@ -417,6 +419,11 @@ const App = () => {
                 standard. The question never changes:{' '}
                 <span className="accent">who, or what, is asking, what may it do, and can I prove it later</span>.
               </m.p>
+              {/* Paper has no buttons: printed copies carry the contact
+                  details as text. Hidden on screen and from AT. */}
+              <p className="print-only print-contact">
+                {contactEmail} · linkedin.com/in/mannyflores11 · github.com/tunnelslug · www.mannyflo.com
+              </p>
             </m.div>
 
             <m.div ref={ctaRef} className="hero-cta-row" variants={fade}>
@@ -459,6 +466,7 @@ const App = () => {
                 <span className="cta-label-long">Get in Touch</span>
                 <span className="cta-label-short">Email</span>
               </FramerButton>
+              <CopyEmailButton />
             </m.div>
 
             {/* Under the actions on a phone, this says what follows. Always in

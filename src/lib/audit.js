@@ -33,6 +33,28 @@ export function useAuditLog() {
   return useSyncExternalStore(subscribe, () => events, () => EMPTY);
 }
 
+/* The session as a document the visitor keeps. Built from the in-memory
+   events at call time; saving it is a local download, not an upload. */
+export function auditExport(now = new Date()) {
+  return {
+    source: 'mannyflo.com',
+    scope: 'this tab only; nothing was sent to a server',
+    exported_at: now.toISOString(),
+    events: events.map(({ at, action, detail }) => ({
+      at: at.toISOString(),
+      action,
+      detail,
+    })),
+  };
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+
+/* mannyflo-session-20261126-221530.json, in the visitor's local time. */
+export const exportFilename = (d = new Date()) =>
+  `mannyflo-session-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}` +
+  `-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.json`;
+
 export const formatTime = (d) =>
   [d.getHours(), d.getMinutes(), d.getSeconds()]
     .map((n) => String(n).padStart(2, '0'))
