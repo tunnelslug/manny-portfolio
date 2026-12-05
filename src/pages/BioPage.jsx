@@ -42,7 +42,10 @@ const BioPage = () => {
           <ThemeToggle />
         </div>
 
-        <m.div
+        {/* The page's one main landmark, so screen readers can jump past
+            the theme toggle straight to the links. */}
+        <m.main
+          id="main"
           className="bio-shell"
           variants={staggerContainer(shouldReduceMotion)}
           initial="hidden"
@@ -84,7 +87,7 @@ const BioPage = () => {
           <m.p className="bio-footer" variants={faderVariants(shouldReduceMotion)}>
             © {new Date().getFullYear()} Manny Flores
           </m.p>
-        </m.div>
+        </m.main>
       </div>
     </LazyMotion>
   );
