@@ -200,6 +200,14 @@ describe('/bio', () => {
     expect(screen.queryByText(/@mannyrunning/i)).not.toBeInTheDocument()
   })
 
+  it('has one main landmark holding the name and every link', () => {
+    render(<BioPage />)
+    const main = screen.getByRole('main')
+    expect(main).toHaveAttribute('id', 'main')
+    expect(within(main).getByRole('heading', { level: 1, name: 'Manny Flores' })).toBeInTheDocument()
+    expect(within(main).getAllByRole('link')).toHaveLength(screen.getAllByRole('link').length)
+  })
+
   it('has no registry or shower photos, and keeps the agreed link order', () => {
     render(<BioPage />)
     expect(screen.queryByRole('link', { name: /Baby Registry/i })).not.toBeInTheDocument()
@@ -462,6 +470,21 @@ describe('access fabric', () => {
     expect(okta).toHaveAttribute('aria-pressed', 'true')
     const shown = container.querySelector('.ig-readouts .ig-readout.is-shown')
     expect(shown.textContent).toContain(fabricNodes[0].detail)
+  })
+
+  // Mirrors axe's label-content-name-mismatch (WCAG 2.5.3 Label in Name):
+  // the words a sighted user reads on a node appear, in order, in its name.
+  it('names each node by its visible label and describes it with its brief', () => {
+    const { container } = render(<App />)
+    const words = (s) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+    const nodes = [...container.querySelectorAll('.ig-node')]
+    expect(nodes).toHaveLength(fabricNodes.length)
+    nodes.forEach((node, i) => {
+      const n = fabricNodes[i]
+      expect(node).toHaveAccessibleName(`${n.label}, ${n.sub}`)
+      expect(words(node.textContent)).toEqual(words(`${n.label}, ${n.sub}`))
+      expect(node).toHaveAccessibleDescription(n.detail)
+    })
   })
 
   it('keeps the desktop idle hint as hover or click', () => {

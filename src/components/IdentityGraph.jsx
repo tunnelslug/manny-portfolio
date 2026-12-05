@@ -163,7 +163,13 @@ const IdentityGraph = ({ live = false }) => {
             </circle>
           )}
 
-          {/* nodes */}
+          {/* nodes. WCAG 2.5.3 Label in Name: the accessible name is the
+              visible label and sub ("okta, idp · saml · oidc · scim"), so a
+              voice user can say what they see. The longer brief is the
+              description, read from the matching readout below. The space
+              between the two <text> elements is never painted (SVG draws
+              text only inside text elements) but keeps the DOM text from
+              running the words together ("oktaidp"). */}
           {fabricNodes.map((n, i) => {
             const l = labelLayout(n);
             const isActive = activeId === n.id;
@@ -175,7 +181,8 @@ const IdentityGraph = ({ live = false }) => {
                 tabIndex={0}
                 role="button"
                 aria-pressed={pinned === n.id}
-                aria-label={`${n.label}, ${n.sub}. ${n.detail}`}
+                aria-label={`${n.label}, ${n.sub}`}
+                aria-describedby={`${uid}-detail-${n.id}`}
                 onMouseEnter={() => setHovered(n.id)}
                 onMouseLeave={() => setHovered(null)}
                 onFocus={() => setHovered(n.id)}
@@ -187,6 +194,7 @@ const IdentityGraph = ({ live = false }) => {
                 {isActive && <circle className="ig-halo" cx={n.x} cy={n.y} r={NODE_R + 6} />}
                 <circle className="ig-dot" cx={n.x} cy={n.y} r={NODE_R} />
                 <text className="ig-name" x={l.nx} y={l.ny} textAnchor={l.anchor}>{n.label}</text>
+                {' '}
                 <text className="ig-sub" x={l.sx} y={l.sy} textAnchor={l.anchor}>{n.sub}</text>
               </g>
             );
@@ -222,7 +230,10 @@ const IdentityGraph = ({ live = false }) => {
             <span className="ig-readout-key">
               {n.label}<span className="ig-readout-sub"> · {n.sub}</span>
             </span>
-            {n.detail}
+            {/* The node's description. aria-hidden on the paragraph does not
+                stop it: content referenced by aria-describedby is read even
+                when hidden. */}
+            <span id={`${uid}-detail-${n.id}`}>{n.detail}</span>
           </p>
         ))}
       </div>
